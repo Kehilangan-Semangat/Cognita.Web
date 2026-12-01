@@ -1,657 +1,975 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cognita Virtual Agency — Empowering Virtual Creators</title>
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <title>COGNITA Design Studio — Crafting Sharp Visual Identities &amp; Kinetic Digital Experiences</title>
+  <meta name="description" content="COGNITA Design Studio — Studio desain multidisiplin di Cianjur, Jawa Barat untuk Logo & Brand Identity, UI/UX & Interactive Web Design, Graphic & Commercial Design, dan Custom Visual & Motion Assets." />
 
-  <!-- Performance-Optimized Deferred Scripts (Non-blocking FCP/LCP) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sora:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
   <script src="script.js" defer></script>
 </head>
 
-<body>
+<body id="top">
+  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
 
-  <!-- System Loading Screen (Pure CSS) -->
-  <div id="loading-screen">
-    <div class="loading-content">
-      <span class="loading-tag">SYSTEM INITIALIZATION // 2026</span>
-      <h2 class="loading-logo">COGNITA</h2>
-      <p class="loading-desc">COGNITA VIRTUAL AGENCY // 2026</p>
-      <div class="loading-line"></div>
-    </div>
-  </div>
+  <!-- Minimalist Sticky Navbar (max 60px height) -->
+  <header class="site-nav" id="site-nav">
+    <div class="container nav-inner">
+      <a href="#top" class="nav-brand" aria-label="Beranda COGNITA Design Studio">
+        <span class="brand-mark-box" data-img-container>
+          <img
+            src="logo/White%20Cognita.svg"
+            alt=""
+            class="brand-mark-img"
+            width="28"
+            height="28"
+            decoding="async"
+            data-safe-img
+          />
+          <svg class="brand-mark-fallback" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <circle cx="16" cy="16" r="11" stroke="currentColor" stroke-width="2" />
+            <path d="M22 10.5A8 8 0 1 0 22 21.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <circle cx="16" cy="16" r="2.5" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="brand-wordmark">COGNITA</span>
+        <span class="brand-tag">DESIGN STUDIO</span>
+      </a>
 
-  <!-- Custom Cursor (desktop only) -->
-  <div id="cursor-dot" aria-hidden="true"></div>
-  <div id="cursor-ring" aria-hidden="true"></div>
-
-  <!-- Editorial Sticky Navigation -->
-  <header class="navbar">
-    <div class="container nav-content">
-      <div class="brand-group">
-        <a href="#" class="logo">COGNITA.</a>
-        <span class="logo-sub">VIRTUAL AGENCY</span>
-      </div>
-      <nav>
-        <a href="#about">About</a>
-        <a href="#talents">Talents</a>
-        <a href="#services">Services</a>
-        <a href="#news">News</a>
-        <a href="#requirements">Requirements</a>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#work" class="nav-link">Work</a>
+        <a href="#studio" class="nav-link">Studio</a>
+        <a href="#discuss" class="nav-link nav-link-cta">Discuss</a>
       </nav>
-      <!-- hamburger for mobile -->
-      <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu">
-        <span></span><span></span><span></span>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="nav-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        aria-label="Buka menu navigasi"
+      >
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
       </button>
-      <a href="#" class="nav-cta open-modal">Initiate Dialogue <span class="arrow">→</span></a>
     </div>
   </header>
 
-  <!-- Mobile nav drawer -->
-  <div class="mobile-nav" id="mobile-nav">
-    <a href="#about" class="mobile-nav-link">About</a>
-    <a href="#talents" class="mobile-nav-link">Talents</a>
-    <a href="#services" class="mobile-nav-link">Services</a>
-    <a href="#news" class="mobile-nav-link">News</a>
-    <a href="#requirements" class="mobile-nav-link">Requirements</a>
-    <a href="#" class="mobile-nav-link open-modal">Initiate Dialogue →</a>
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true" inert>
+    <a href="#work" class="mobile-nav-link">
+      <span>Work</span>
+      <span class="mobile-nav-index">01</span>
+    </a>
+    <a href="#studio" class="mobile-nav-link">
+      <span>Studio</span>
+      <span class="mobile-nav-index">02</span>
+    </a>
+    <a href="#discuss" class="mobile-nav-link">
+      <span>Discuss</span>
+      <span class="mobile-nav-index">03</span>
+    </a>
   </div>
 
-  <!-- Hero Section (Editorial Spread) -->
-  <section class="hero">
-    <!-- HUD Bar -->
-    <div class="hud-bar">
-      <span class="hud-rec-dot"></span>
-      <span class="hud-text">REC // SIGNAL ACTIVE — GEN 01 PRE-DEBUT</span>
-      <span class="hud-time" id="hud-time">00:00:00</span>
-    </div>
-
-    <div class="hero-watermark" aria-hidden="true">C O G N I T A</div>
-
-    <div class="container hero-editorial-grid">
-      <div class="hero-content">
-        <div class="editorial-meta">
-          <span class="editorial-tag">VIRTUAL TALENT AGENCY</span>
-          <span class="editorial-sep">//</span>
-          <span class="script-accent">2026-2027</span>
-        </div>
-
-        <h2 class="hero-title">
-          Empowering Virtual Creators Through <span class="italic-serif">Deep Lore</span> &amp; Optimal Technology.
-        </h2>
-
-        <p class="hero-desc">
-          Cognita adalah agensi manajemen talenta virtual (VTuber) yang menggabungkan inovasi teknologi broadcasting,
-          minat di industri gaming, dan pengembangan karakter virtual yang kuat tanpa harus menampilkan identitas asli.
-        </p>
-
-        <div class="hero-actions">
-          <a href="#news" class="btn-editorial primary"><span>Latest News</span><span class="arrow">→</span></a>
-          <a href="#" class="btn-editorial secondary open-modal"><span>Initiate Dialogue</span><span class="arrow">→</span></a>
-        </div>
-
-        <div class="hero-footer-notes">
-          <div class="note-item"><span class="note-label">ORIGIN</span><span class="note-val">CJR, ID</span></div>
-          <div class="note-item"><span class="note-label">FOCUS</span><span class="note-val">VTUBER &amp; LORE</span></div>
-          <div class="note-item"><span class="note-label">STATUS</span><span class="note-val">PRE-DEBUT '26</span></div>
-        </div>
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero">
+      <!-- Subtle peripheral vortex accent; non-overlapping -->
+      <div class="vortex-ambient" aria-hidden="true" data-img-container>
+        <img
+          src="logo/Dark%20Cyan%20Cognita.svg"
+          alt=""
+          width="645"
+          height="848"
+          loading="lazy"
+          decoding="async"
+          fetchpriority="low"
+          data-safe-img
+          data-hide-on-error="true"
+        />
       </div>
 
-      <div class="hero-imagery">
-        <div class="image-frame" id="hero-logo-frame">
-          <div class="frame-tag-top">FIG. 01 — THE VORTEX OF C</div>
-          <img src="img/Cognita Logo (nb).jpg" alt="Cognita Virtual Agency Logo — The Vortex of C" class="hero-logo-img" id="hero-logo-img" fetchpriority="high" decoding="async">
-          <div class="frame-tag-bottom">
-            <span>COGNITA VIRTUAL AGENCY</span>
-            <span>2026</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Infinite Marquee -->
-    <div class="hero-marquee-wrapper" aria-hidden="true">
-      <div class="marquee-track">
-        <span>PRIVACY FIRST /// TECHNICAL EXCELLENCE /// IMMERSIVE STORYTELLING /// THE VORTEX OF C ///&nbsp;&nbsp;&nbsp;</span>
-        <span>PRIVACY FIRST /// TECHNICAL EXCELLENCE /// IMMERSIVE STORYTELLING /// THE VORTEX OF C ///&nbsp;&nbsp;&nbsp;</span>
-        <span>PRIVACY FIRST /// TECHNICAL EXCELLENCE /// IMMERSIVE STORYTELLING /// THE VORTEX OF C ///&nbsp;&nbsp;&nbsp;</span>
-        <span>PRIVACY FIRST /// TECHNICAL EXCELLENCE /// IMMERSIVE STORYTELLING /// THE VORTEX OF C ///&nbsp;&nbsp;&nbsp;</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- About Section (Vision & Core Values) -->
-  <section id="about" class="about container">
-
-    <!-- Hybrid Statement -->
-    <div class="hybrid-statement">
-      <span class="hybrid-left">Creative Lore Architecture</span>
-      <span class="hybrid-plus">+</span>
-      <span class="hybrid-right">Optimal PC Engineering</span>
-    </div>
-
-    <div class="editorial-header">
-      <p class="section-tag">About Cognita</p>
-      <span class="script-heading">The Virtual Horizon</span>
-    </div>
-
-    <div class="about-editorial-grid">
-      <div class="about-quote-col">
-        <h3 class="about-lead">
-          "Menjadi ekosistem agensi hiburan virtual terdepan yang melahirkan talenta berdaya saing tinggi melalui integrasi teknologi mutakhir dan narasi karakter yang imersif."
-        </h3>
-        <div class="accent-line"></div>
-      </div>
-
-      <div class="about-narrative-col">
-        <p class="about-text">
-          <span class="dropcap">C</span>ognita Virtual Agency hadir untuk menyelesaikan kendala privasi kreator dan tingginya dinding pembatas teknis dalam industri penyiaran virtual. Kami meyakini bahwa setiap talenta berhak memiliki panggung untuk mengekspresikan kreativitas tanpa batas, bertransformasi ke dalam persona virtual yang memesona, dengan jaminan perlindungan identitas nyata yang menyeluruh.
-        </p>
-        <p class="about-text-sub">
-          Melalui sistem <em>end-to-end support</em> yang komprehensif, Cognita mendampingi kreator mulai dari rancang bangun aset visual orisinal, kalibrasi rigging Live2D ultra-responsif, hingga optimalisasi perangkat keras (hardware PC) dan konfigurasi OBS anti-lag demi menghadirkan performa siaran langsung yang memukau dan stabil.
-        </p>
-
-        <!-- 3 Nilai Perusahaan -->
-        <div class="values-grid">
-          <div class="value-card">
-            <div class="value-header">
-              <span class="value-index">01.</span>
-              <h4 class="value-title">Privacy First</h4>
-            </div>
-            <p class="value-desc">
-              Perlindungan ketat dan mutlak terhadap identitas asli kreator melalui prosedur keamanan data terenkripsi serta perjanjian kerahasiaan (NDA) berkekuatan hukum.
-            </p>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>00 // Multidisciplinary Design Studio · 2026</span>
           </div>
 
-          <div class="value-card">
-            <div class="value-header">
-              <span class="value-index">02.</span>
-              <h4 class="value-title">Technical Excellence</h4>
-            </div>
-            <p class="value-desc">
-              Standar mutu broadcasting tanpa kompromi melalui kalibrasi Live2D presisi, pengaturan audio kelas studio, dan tuning komputasi perangkat keras bebas stuttering.
-            </p>
-          </div>
+          <h1 class="hero-title">
+            Crafting Sharp <span class="hero-title-accent">Visual Identities</span> &amp; Kinetic Digital Experiences.
+          </h1>
 
-          <div class="value-card">
-            <div class="value-header">
-              <span class="value-index">03.</span>
-              <h4 class="value-title">Immersive Storytelling</h4>
-            </div>
-            <p class="value-desc">
-              Pembangunan semesta dan narasi karakter (lore) yang mendalam, menghadirkan ikatan emosional autentik dan interaksi dinamis antara talenta serta komunitas penggemar.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bento Grid Comparison (Ecosystem Advantage) -->
-    <div class="bento-grid">
-      <div class="bento-cell bento-title">
-        <span class="bento-label">ECOSYSTEM ADVANTAGE</span>
-        <h3>Solo VTuber vs. Cognita Ecosystem</h3>
-      </div>
-      <div class="bento-cell">
-        <span class="bento-cell-tag">❌ SOLO</span>
-        <p>Handle rigging, OBS, lore, art, and scheduling alone</p>
-      </div>
-      <div class="bento-cell bento-highlight">
-        <span class="bento-cell-tag">✓ COGNITA</span>
-        <p>Full end-to-end technical + creative support team</p>
-      </div>
-      <div class="bento-cell">
-        <span class="bento-cell-tag">❌ SOLO</span>
-        <p>No identity protection, exposed IRL risk</p>
-      </div>
-      <div class="bento-cell bento-highlight">
-        <span class="bento-cell-tag">✓ COGNITA</span>
-        <p>Legal NDA + encrypted identity vault</p>
-      </div>
-      <div class="bento-cell">
-        <span class="bento-cell-tag">❌ SOLO</span>
-        <p>Zero monetization infrastructure or brand deals</p>
-      </div>
-      <div class="bento-cell bento-highlight">
-        <span class="bento-cell-tag">✓ COGNITA</span>
-        <p>Revenue sharing from donations, sponsorships &amp; merch</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Talents Section -->
-  <section id="talents" class="talents-section container">
-    <div class="editorial-header">
-      <p class="section-tag">GEN 01 // TRANSMISSIONS</p>
-      <span class="script-heading">The Silhouette Vault</span>
-    </div>
-    <p class="talents-intro">Three signals detected. Identities encrypted. Awaiting full transmission clearance.</p>
-
-    <div class="talents-grid">
-      <!-- Subject 01 -->
-      <div class="talent-card" data-subject="01">
-        <div class="talent-silhouette" id="sil-01">
-          <!-- SVG inline silhouette -->
-          <svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg" class="silhouette-svg">
-            <!-- Head -->
-            <ellipse cx="100" cy="55" rx="38" ry="42" fill="#000" stroke="#00e5ff" stroke-width="1.5"/>
-            <!-- Spiky hair detail -->
-            <polygon points="65,30 80,5 90,32" fill="#000" stroke="#00e5ff" stroke-width="1"/>
-            <polygon points="90,22 100,0 112,25" fill="#000" stroke="#00e5ff" stroke-width="1"/>
-            <polygon points="110,28 125,8 132,35" fill="#000" stroke="#00e5ff" stroke-width="1"/>
-            <!-- Neck -->
-            <rect x="88" y="90" width="24" height="20" fill="#000"/>
-            <!-- Body / torso -->
-            <path d="M55,110 Q45,160 50,200 L150,200 Q155,160 145,110 Q125,100 100,98 Q75,100 55,110Z" fill="#000" stroke="#00e5ff" stroke-width="1.5"/>
-            <!-- Arms -->
-            <path d="M55,115 Q30,145 25,190" stroke="#00e5ff" stroke-width="12" stroke-linecap="round" fill="none"/>
-            <path d="M145,115 Q170,145 175,190" stroke="#00e5ff" stroke-width="12" stroke-linecap="round" fill="none"/>
-            <!-- Legs -->
-            <path d="M80,200 Q75,255 72,310" stroke="#00e5ff" stroke-width="16" stroke-linecap="round" fill="none"/>
-            <path d="M120,200 Q125,255 128,310" stroke="#00e5ff" stroke-width="16" stroke-linecap="round" fill="none"/>
-            <!-- Eyes glow -->
-            <ellipse cx="87" cy="58" rx="5" ry="4" fill="#00e5ff" opacity="0.7"/>
-            <ellipse cx="113" cy="58" rx="5" ry="4" fill="#00e5ff" opacity="0.7"/>
-          </svg>
-          <div class="silhouette-pulse"></div>
-        </div>
-        <div class="talent-info">
-          <span class="talent-id">SUBJECT 01</span>
-          <div class="talent-locked" id="locked-01">
-            <div class="lock-icon">⬛</div>
-            <p class="talent-codename">? ? ? ? ? ?</p>
-            <p class="talent-spec">[ ENCRYPTED ]</p>
-          </div>
-          <div class="talent-revealed" id="revealed-01" style="display:none;">
-            <p class="talent-codename">"AETHER"</p>
-            <p class="talent-spec">Tactical FPS &amp; Hardware Specialist</p>
-            <div class="talent-stat"><span>Rigging Sync</span><div class="stat-bar"><div class="stat-fill" style="--fill:88%"></div></div><span>88%</span></div>
-          </div>
-          <button class="btn-decrypt" data-target="01">DECRYPT DATA</button>
-        </div>
-      </div>
-
-      <!-- Subject 02 -->
-      <div class="talent-card" data-subject="02">
-        <div class="talent-silhouette" id="sil-02">
-          <svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg" class="silhouette-svg">
-            <ellipse cx="100" cy="55" rx="34" ry="40" fill="#000" stroke="#00e5ff" stroke-width="1.5"/>
-            <!-- Long flowing hair -->
-            <path d="M66,45 Q50,100 55,160" stroke="#00e5ff" stroke-width="3" fill="none"/>
-            <path d="M134,45 Q150,100 145,165" stroke="#00e5ff" stroke-width="3" fill="none"/>
-            <path d="M75,15 Q100,0 125,15 Q140,50 135,90 Q120,110 100,112 Q80,110 65,90 Q60,50 75,15Z" fill="#000" stroke="#00e5ff" stroke-width="1.2"/>
-            <rect x="90" y="90" width="20" height="18" fill="#000"/>
-            <path d="M58,108 Q48,160 52,200 L148,200 Q152,160 142,108 Q122,98 100,96 Q78,98 58,108Z" fill="#000" stroke="#00e5ff" stroke-width="1.5"/>
-            <path d="M58,112 Q35,150 28,195" stroke="#00e5ff" stroke-width="10" stroke-linecap="round" fill="none"/>
-            <path d="M142,112 Q165,150 172,195" stroke="#00e5ff" stroke-width="10" stroke-linecap="round" fill="none"/>
-            <path d="M82,200 Q78,258 76,312" stroke="#00e5ff" stroke-width="14" stroke-linecap="round" fill="none"/>
-            <path d="M118,200 Q122,258 124,312" stroke="#00e5ff" stroke-width="14" stroke-linecap="round" fill="none"/>
-            <ellipse cx="88" cy="57" rx="5" ry="4" fill="#00e5ff" opacity="0.8"/>
-            <ellipse cx="112" cy="57" rx="5" ry="4" fill="#00e5ff" opacity="0.8"/>
-            <!-- Star / moon accent -->
-            <text x="145" y="35" fill="#00e5ff" font-size="14" opacity="0.6">★</text>
-          </svg>
-          <div class="silhouette-pulse"></div>
-        </div>
-        <div class="talent-info">
-          <span class="talent-id">SUBJECT 02</span>
-          <div class="talent-locked" id="locked-02">
-            <div class="lock-icon">⬛</div>
-            <p class="talent-codename">? ? ? ? ? ?</p>
-            <p class="talent-spec">[ ENCRYPTED ]</p>
-          </div>
-          <div class="talent-revealed" id="revealed-02" style="display:none;">
-            <p class="talent-codename">"NYX"</p>
-            <p class="talent-spec">Midnight Lore Weaver &amp; Storyteller</p>
-            <div class="talent-stat"><span>Lore Archive</span><div class="stat-bar"><div class="stat-fill" style="--fill:92%"></div></div><span>92%</span></div>
-          </div>
-          <button class="btn-decrypt" data-target="02">DECRYPT DATA</button>
-        </div>
-      </div>
-
-      <!-- Subject 03 -->
-      <div class="talent-card" data-subject="03">
-        <div class="talent-silhouette" id="sil-03">
-          <svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg" class="silhouette-svg">
-            <ellipse cx="100" cy="52" rx="36" ry="38" fill="#000" stroke="#00e5ff" stroke-width="1.5"/>
-            <!-- Dynamic spiky hair outward -->
-            <polygon points="62,28 50,2 76,30" fill="#000" stroke="#00e5ff" stroke-width="1"/>
-            <polygon points="85,18 95,-5 108,20" fill="#000" stroke="#00e5ff" stroke-width="1"/>
-            <polygon points="122,24 140,0 138,30" fill="#000" stroke="#00e5ff" stroke-width="1"/>
-            <polygon points="45,45 25,30 58,55" fill="#000" stroke="#00e5ff" stroke-width="1"/>
-            <polygon points="155,45 175,30 142,55" fill="#000" stroke="#00e5ff" stroke-width="1"/>
-            <rect x="88" y="85" width="24" height="22" fill="#000"/>
-            <path d="M52,107 Q42,165 48,205 L152,205 Q158,165 148,107 Q128,96 100,94 Q72,96 52,107Z" fill="#000" stroke="#00e5ff" stroke-width="1.5"/>
-            <!-- Energetic wide arms pose -->
-            <path d="M52,110 Q20,130 10,175" stroke="#00e5ff" stroke-width="13" stroke-linecap="round" fill="none"/>
-            <path d="M148,110 Q180,130 190,175" stroke="#00e5ff" stroke-width="13" stroke-linecap="round" fill="none"/>
-            <path d="M78,205 Q73,258 70,312" stroke="#00e5ff" stroke-width="16" stroke-linecap="round" fill="none"/>
-            <path d="M122,205 Q127,258 130,312" stroke="#00e5ff" stroke-width="16" stroke-linecap="round" fill="none"/>
-            <ellipse cx="87" cy="55" rx="6" ry="5" fill="#00e5ff" opacity="0.75"/>
-            <ellipse cx="113" cy="55" rx="6" ry="5" fill="#00e5ff" opacity="0.75"/>
-            <!-- Music note accent -->
-            <text x="30" y="80" fill="#00e5ff" font-size="18" opacity="0.5">♪</text>
-            <text x="155" y="75" fill="#00e5ff" font-size="14" opacity="0.5">♫</text>
-          </svg>
-          <div class="silhouette-pulse"></div>
-        </div>
-        <div class="talent-info">
-          <span class="talent-id">SUBJECT 03</span>
-          <div class="talent-locked" id="locked-03">
-            <div class="lock-icon">⬛</div>
-            <p class="talent-codename">? ? ? ? ? ?</p>
-            <p class="talent-spec">[ ENCRYPTED ]</p>
-          </div>
-          <div class="talent-revealed" id="revealed-03" style="display:none;">
-            <p class="talent-codename">"KAIRO"</p>
-            <p class="talent-spec">High-Energy Variety &amp; Vocalist</p>
-            <div class="talent-stat"><span>Audio Calibration</span><div class="stat-bar"><div class="stat-fill" style="--fill:85%"></div></div><span>85%</span></div>
-          </div>
-          <button class="btn-decrypt" data-target="03">DECRYPT DATA</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Services Section (Core Disciplines) -->
-  <section id="services" class="services container">
-    <div class="editorial-header">
-      <p class="section-tag">Disciplines &amp; Core Solutions</p>
-      <span class="script-heading">What We Architect</span>
-    </div>
-
-    <div class="services-editorial-grid">
-      <div class="service-item">
-        <span class="service-num">01/</span>
-        <h4>Talent Management &amp; Monetization</h4>
-        <p>Manajemen jadwal siaran terstruktur, tata kelola kanal donasi multi-platform, aktivasi YouTube Membership, negosiasi kemitraan sponsorship korporasi, serta kurasi dan distribusi merchandise resmi.</p>
-      </div>
-
-      <div class="service-item">
-        <span class="service-num">02/</span>
-        <h4>Technical &amp; Hardware Support</h4>
-        <p>Pendampingan kalibrasi rigging Live2D ekspresif, standardisasi konfigurasi OBS multi-source, audio routing studio, serta optimasi performa PC anti-lag saat gaming dan live streaming bertensi tinggi.</p>
-      </div>
-
-      <div class="service-item">
-        <span class="service-num">03/</span>
-        <h4>Character &amp; Lore Development</h4>
-        <p>Perancangan konsep visual avatar berdaya pikat tinggi, produksi video debut sinematik beresolusi tinggi, serta perumusan world-building interaktif yang menghubungkan narasi antar talenta Cognita.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- News & Announcements Section -->
-  <section id="news" class="projects container">
-    <div class="editorial-header split">
-      <div>
-        <p class="section-tag">News &amp; Announcements</p>
-        <span class="script-heading">Agency Updates</span>
-      </div>
-      <span class="edition-indicator">PRE-DEBUT ARCHIVE 2026</span>
-    </div>
-
-    <div id="project-list" class="projects-editorial-list">
-      <!-- Article 01 -->
-      <article class="project-card">
-        <div class="project-preview">
-          <img src="img/Cognita Logo (nb).jpg" alt="Cognita Virtual Agency Brand Identity Launch" loading="lazy" decoding="async">
-          <span class="project-index">NEWS 01</span>
-        </div>
-        <div class="project-details">
-          <div class="project-meta-line">
-            <span class="project-category">ANNOUNCEMENT // 2026</span>
-            <span class="project-year">2026</span>
-          </div>
-          <h4 class="project-title">Peluncuran Resmi Identitas Cognita Virtual Agency</h4>
-          <p class="project-description">
-            Pengenalan visi agensi dan filosofi logo The Vortex of C sebagai wadah kreator virtual generasi baru yang memadukan kebebasan berkarya, proteksi privasi, dan kecanggihan teknologi broadcasting masa kini.
+          <p class="hero-lead">
+            COGNITA Design Studio memadukan ketajaman estetika visual dengan logika fungsional dan rekayasa digital modern menghadirkan identitas merek, desain grafis komersial, serta antarmuka UI/UX yang presisi, skalabel, dan siap produksi.
           </p>
-          <a href="#about" class="btn-editorial inline">
-            <span>Read Vision Manifesto</span>
-            <span class="arrow">→</span>
-          </a>
-        </div>
-      </article>
-    </div>
-  </section>
 
-  <!-- Requirements Section -->
-  <section id="requirements" class="requirements container">
-    <div class="editorial-header">
-      <p class="section-tag">Contract &amp; Audition Protocol</p>
-      <span class="script-heading">Joining Cognita</span>
-    </div>
+          <div class="hero-actions">
+            <a href="#work" class="btn btn-primary">Lihat Portofolio</a>
+            <a href="#discuss" class="btn btn-secondary">Diskusikan Proyek</a>
+          </div>
 
-    <div class="accordion">
-      <div class="requirement-item accordion-item">
-        <button class="requirement-header accordion-trigger" type="button" aria-expanded="false" data-acc="1">
-          <span class="acc-num">01.</span>
-          <span class="acc-title">Kualifikasi Dasar</span>
-          <span class="acc-chevron">+</span>
-        </button>
-        <div class="content-body accordion-body" id="acc-1">
-          <div class="content-inner">
-            <p>Minimal berusia 18 tahun, memiliki passion di bidang gaming/livestreaming, komunikatif, dan siap membangun persona virtual secara konsisten.</p>
-          </div>
-        </div>
-      </div>
-      <div class="requirement-item accordion-item">
-        <button class="requirement-header accordion-trigger" type="button" aria-expanded="false" data-acc="2">
-          <span class="acc-num">02.</span>
-          <span class="acc-title">Komitmen Jadwal</span>
-          <span class="acc-chevron">+</span>
-        </button>
-        <div class="content-body accordion-body" id="acc-2">
-          <div class="content-inner">
-            <p>Sanggup melakukan livestreaming minimal 3–4 kali seminggu dan berkolaborasi dalam event lintas talenta Cognita.</p>
-          </div>
-        </div>
-      </div>
-      <div class="requirement-item accordion-item">
-        <button class="requirement-header accordion-trigger" type="button" aria-expanded="false" data-acc="3">
-          <span class="acc-num">03.</span>
-          <span class="acc-title">Dukungan Teknis &amp; Hardware</span>
-          <span class="acc-chevron">+</span>
-        </button>
-        <div class="content-body accordion-body" id="acc-3">
-          <div class="content-inner">
-            <p>Memiliki perangkat PC/Laptop dasar dan internet stabil; tim teknis Cognita akan menangani rigging Live2D, konfigurasi OBS, serta optimasi performa PC anti-lag.</p>
-          </div>
-        </div>
-      </div>
-      <div class="requirement-item accordion-item">
-        <button class="requirement-header accordion-trigger" type="button" aria-expanded="false" data-acc="4">
-          <span class="acc-num">04.</span>
-          <span class="acc-title">Kontrak Hukum, NDA &amp; Hak Kekayaan Intelektual (IP)</span>
-          <span class="acc-chevron">+</span>
-        </button>
-        <div class="content-body accordion-body" id="acc-4">
-          <div class="content-inner">
-            <p>Wajib menandatangani perjanjian kerahasiaan (NDA) untuk melindungi identitas asli kreator. Seluruh aset IP karakter (avatar, lore, kanal resmi) dikelola agensi dengan sistem bagi hasil (revenue sharing) transparan dari donasi, membership, sponsorship, dan merchandise.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA Section -->
-  <section class="cta-section">
-    <div class="container cta-editorial-box">
-      <div class="cta-inner">
-        <span class="editorial-tag">COLLABORATION &amp; PARTNERSHIP</span>
-        <h3 class="cta-heading">Ready to Step Into the Virtual Realm?</h3>
-        <p class="cta-text">
-          Cognita Virtual Agency menyambut kreator independen, sponsor merek, dan mitra industri yang ingin bertumbuh bersama dalam ekosistem hiburan virtual generasi masa depan.
-        </p>
-        <a href="#" class="btn-editorial primary cta-btn open-modal">
-          <span>Initiate Contact</span>
-          <span class="arrow">→</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Editorial Footer -->
-  <footer id="contact">
-    <div class="container footer-editorial">
-      <div class="footer-top">
-        <div class="footer-col-brand">
-          <span class="footer-logo">COGNITA.</span>
-          <p class="footer-tagline">Cognita Virtual Agency — Next-Generation Virtual Talent Ecosystem &amp; Live2D Media Studio.</p>
-          <div class="footer-meta-details">
-            <span><strong>Founder &amp; CEO:</strong> M. Safwan Ruslan Abdullah Fauzie</span>
-            <span><strong>Email:</strong> <a href="mailto:contact@cognita-agency.com">contact@cognita-agency.com</a></span>
-            <span><strong>Website:</strong> <a href="https://www.cognita-agency.com" target="_blank" rel="noopener noreferrer">www.cognita-agency.com</a></span>
-            <span><strong>Operational Hours:</strong> 09.00 - 21.00 WIB</span>
+          <div class="hero-meta">
+            <div>
+              <span class="meta-label">Disiplin Utama</span>
+              <span class="meta-value">Identity · UI/UX · Graphic · Motion</span>
+            </div>
+            <div>
+              <span class="meta-label">Basis Operasional</span>
+              <span class="meta-value">Cianjur, Jawa Barat · Remote</span>
+            </div>
+            <div>
+              <span class="meta-label">Konsultasi Proyek</span>
+              <span class="meta-value">Senin – Sabtu, 09.00 – 21.00 WIB</span>
+            </div>
           </div>
         </div>
 
-        <div class="footer-col-links">
-          <span class="col-title">NAVIGATION</span>
-          <a href="#about">About</a>
-          <a href="#talents">Talents</a>
-          <a href="#services">Services</a>
-          <a href="#news">News</a>
-          <a href="#requirements">Requirements</a>
-        </div>
+        <aside class="hero-emblem-card" aria-label="Identitas Visual COGNITA">
+          <div class="emblem-card-header">
+            <span>FIG. 01 // THE VORTEX OF C</span>
+            <span>COGNITA 2026</span>
+          </div>
+          <div class="emblem-stage" data-img-container>
+            <img
+              src="logo/Cyan%20Cognita.svg"
+              alt="Logo COGNITA Design Studio — The Vortex of C varian Cyan"
+              class="emblem-lockup"
+              width="645"
+              height="848"
+              decoding="async"
+              fetchpriority="high"
+              data-safe-img
+            />
+            <div class="emblem-fallback" aria-hidden="true">
+              <svg width="64" height="64" viewBox="0 0 32 32" fill="none">
+                <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="1.5" />
+                <path d="M22.5 10A8.5 8.5 0 1 0 22.5 22" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <circle cx="16" cy="16" r="2.5" fill="currentColor" />
+              </svg>
+              <span class="brand-wordmark">COGNITA</span>
+            </div>
+          </div>
+          <div class="emblem-card-footer">
+            <span>SURFACE #070A0F</span>
+            <span class="emblem-status">ACCENT #00E5FF</span>
+          </div>
+        </aside>
+      </div>
+    </section>
 
-        <div class="footer-col-links">
-          <span class="col-title">COMMUNICATIONS</span>
-          <a href="https://x.com" target="_blank" rel="noopener noreferrer">X (Twitter) // Cognita</a>
-          <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer">TikTok // Cognita Virtual Agency</a>
-          <a href="https://youtube.com" target="_blank" rel="noopener noreferrer">YouTube // Cognita Virtual Agency</a>
+    <!-- Work Section (Interactive Orbital / Radial Scroll Showcase) -->
+    <section id="work" class="studio-section orbital-section" aria-label="Arsip Karya COGNITA">
+      <div class="orbital-runway" id="orbital-runway">
+        <div class="orbital-sticky">
+          <div class="container orbital-header-row">
+            <div class="orbital-title-group">
+              <span class="section-index">01 // Karya Pilihan</span>
+              <h2 class="section-title">Arsip Portofolio Studio</h2>
+            </div>
+
+            <div class="orbital-hud" aria-live="polite">
+              <div class="orbital-hud-meta">
+                <span class="orbital-hud-count" id="orbital-count">01 / 10</span>
+                <span class="orbital-hud-active" id="orbital-active-title">Apronesia</span>
+              </div>
+              <div class="orbital-hud-controls">
+                <button
+                  type="button"
+                  class="orbital-nav-btn"
+                  id="orbital-prev"
+                  aria-label="Karya sebelumnya"
+                >
+                  <span aria-hidden="true">&#8592;</span>
+                </button>
+                <button
+                  type="button"
+                  class="orbital-nav-btn"
+                  id="orbital-next"
+                  aria-label="Karya berikutnya"
+                >
+                  <span aria-hidden="true">&#8594;</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="orbital-stage" id="orbital-stage">
+            <!-- Subtle Rotating COGNITA Vortex Mark & Arc Guides -->
+            <div class="orbital-backdrop" aria-hidden="true">
+              <div class="orbital-ring orbital-ring--outer"></div>
+              <div class="orbital-ring orbital-ring--inner"></div>
+              <div class="orbital-vortex" id="orbital-vortex" data-img-container>
+                <img
+                  src="logo/Dark%20Cyan%20Cognita.svg"
+                  alt=""
+                  class="orbital-vortex-img"
+                  width="645"
+                  height="848"
+                  loading="lazy"
+                  decoding="async"
+                  fetchpriority="low"
+                  data-safe-img
+                  data-hide-on-error="true"
+                />
+              </div>
+            </div>
+
+            <!-- 10 Real Portfolio Works from portofolio/ -->
+            <div class="orbital-track" id="orbital-track" role="list">
+              <article class="orbital-card is-active" data-index="0" data-title="Apronesia" data-category="Logo &amp; Brand Identity" role="listitem" tabindex="0">
+                <div class="orbital-card-top">
+                  <span class="orbital-card-idx">01</span>
+                  <span class="orbital-card-cat">Logo &amp; Brand Identity</span>
+                </div>
+                <div class="orbital-media-stage" data-img-container>
+                  <img
+                    src="portofolio/APRONESIA.png"
+                    alt="Logo identitas merek Apronesia"
+                    class="orbital-media-img"
+                    width="907"
+                    height="811"
+                    decoding="async"
+                    data-safe-img
+                  />
+                  <span class="orbital-media-fallback">APRONESIA</span>
+                </div>
+                <div class="orbital-card-foot">
+                  <h3 class="orbital-card-title">Apronesia</h3>
+                  <span class="orbital-card-scope">Identitas Merek</span>
+                </div>
+              </article>
+
+              <article class="orbital-card" data-index="1" data-title="codetalk." data-category="UI/UX &amp; Interactive Web Design" role="listitem" tabindex="0">
+                <div class="orbital-card-top">
+                  <span class="orbital-card-idx">02</span>
+                  <span class="orbital-card-cat">UI/UX &amp; Interactive Web Design</span>
+                </div>
+                <div class="orbital-media-stage" data-img-container>
+                  <img
+                    src="portofolio/codetalk.png"
+                    alt="Identitas visual platform codetalk."
+                    class="orbital-media-img orbital-media-img--padded"
+                    width="4501"
+                    height="4501"
+                    decoding="async"
+                    data-safe-img
+                  />
+                  <span class="orbital-media-fallback">CODETALK</span>
+                </div>
+                <div class="orbital-card-foot">
+                  <h3 class="orbital-card-title">codetalk.</h3>
+                  <span class="orbital-card-scope">Platform Media Tech</span>
+                </div>
+              </article>
+
+              <article class="orbital-card" data-index="2" data-title="Den Jahit" data-category="Logo &amp; Brand Identity" role="listitem" tabindex="0">
+                <div class="orbital-card-top">
+                  <span class="orbital-card-idx">03</span>
+                  <span class="orbital-card-cat">Logo &amp; Brand Identity</span>
+                </div>
+                <div class="orbital-media-stage" data-img-container>
+                  <img
+                    src="portofolio/DEN%20JAHIT.png"
+                    alt="Logo monogram dan ikon gunting Den Jahit"
+                    class="orbital-media-img"
+                    width="728"
+                    height="558"
+                    decoding="async"
+                    data-safe-img
+                  />
+                  <span class="orbital-media-fallback">DEN JAHIT</span>
+                </div>
+                <div class="orbital-card-foot">
+                  <h3 class="orbital-card-title">Den Jahit</h3>
+                  <span class="orbital-card-scope">Tata Busana &amp; Jahit</span>
+                </div>
+              </article>
+
+              <article class="orbital-card" data-index="3" data-title="Komar Batik Cirebon" data-category="Graphic &amp; Commercial Design" role="listitem" tabindex="0">
+                <div class="orbital-card-top">
+                  <span class="orbital-card-idx">04</span>
+                  <span class="orbital-card-cat">Graphic &amp; Commercial Design</span>
+                </div>
+                <div class="orbital-media-stage" data-img-container>
+                  <img
+                    src="portofolio/KOMAR.png"
+                    alt="Identitas grafis dan motif Komar Batik Cirebon"
+                    class="orbital-media-img"
+                    width="965"
+                    height="581"
+                    loading="lazy"
+                    decoding="async"
+                    data-safe-img
+                  />
+                  <span class="orbital-media-fallback">KOMAR</span>
+                </div>
+                <div class="orbital-card-foot">
+                  <h3 class="orbital-card-title">Komar Batik Cirebon</h3>
+                  <span class="orbital-card-scope">Grafis &amp; Warisan Budaya</span>
+                </div>
+              </article>
+
+              <article class="orbital-card" data-index="4" data-title="LPS Coffee" data-category="Logo &amp; Brand Identity" role="listitem" tabindex="0">
+                <div class="orbital-card-top">
+                  <span class="orbital-card-idx">05</span>
+                  <span class="orbital-card-cat">Logo &amp; Brand Identity</span>
+                </div>
+                <div class="orbital-media-stage" data-img-container>
+                  <img
+                    src="portofolio/LPS.png"
+                    alt="Monogram dan emblem merek LPS Coffee"
+                    class="orbital-media-img"
+                    width="650"
+                    height="429"
+                    loading="lazy"
+                    decoding="async"
+                    data-safe-img
+                  />
+                  <span class="orbital-media-fallback">LPS</span>
+                </div>
+                <div class="orbital-card-foot">
+                  <h3 class="orbital-card-title">LPS Coffee</h3>
+                  <span class="orbital-card-scope">Identitas Kuliner &amp; Kopi</span>
+                </div>
+              </article>
+
+              <article class="orbital-card" data-index="5" data-title="Mahendra Peaks" data-category="Graphic &amp; Commercial Design" role="listitem" tabindex="0">
+                <div class="orbital-card-top">
+                  <span class="orbital-card-idx">06</span>
+                  <span class="orbital-card-cat">Graphic &amp; Commercial Design</span>
+                </div>
+                <div class="orbital-media-stage" data-img-container>
+                  <img
+                    src="portofolio/MAHENDRA.png"
+                    alt="Emblem dan tipografi Mahendra Peaks"
+                    class="orbital-media-img"
+                    width="1416"
+                    height="675"
+                    loading="lazy"
+                    decoding="async"
+                    data-safe-img
+                  />
+                  <span class="orbital-media-fallback">MAHENDRA</span>
+                </div>
+                <div class="orbital-card-foot">
+                  <h3 class="orbital-card-title">Mahendra Peaks</h3>
+                  <span class="orbital-card-scope">Apparel &amp; Outdoor</span>
+                </div>
+              </article>
+
+              <article class="orbital-card" data-index="6" data-title="Paduka" data-category="Custom Visual &amp; Motion Assets" role="listitem" tabindex="0">
+                <div class="orbital-card-top">
+                  <span class="orbital-card-idx">07</span>
+                  <span class="orbital-card-cat">Custom Visual &amp; Motion Assets</span>
+                </div>
+                <div class="orbital-media-stage" data-img-container>
+                  <img
+                    src="portofolio/PADUKA.png"
+                    alt="Ilustrasi maskot kustom roti Paduka"
+                    class="orbital-media-img orbital-media-img--padded-md"
+                    width="2363"
+                    height="2363"
+                    loading="lazy"
+                    decoding="async"
+                    data-safe-img
+                  />
+                  <span class="orbital-media-fallback">PADUKA</span>
+                </div>
+                <div class="orbital-card-foot">
+                  <h3 class="orbital-card-title">Paduka</h3>
+                  <span class="orbital-card-scope">Ilustrasi Maskot</span>
+                </div>
+              </article>
+
+              <article class="orbital-card" data-index="7" data-title="Pusa Studio" data-category="UI/UX &amp; Interactive Web Design" role="listitem" tabindex="0">
+                <div class="orbital-card-top">
+                  <span class="orbital-card-idx">08</span>
+                  <span class="orbital-card-cat">UI/UX &amp; Interactive Web Design</span>
+                </div>
+                <div class="orbital-media-stage" data-img-container>
+                  <img
+                    src="portofolio/pusa%20studio.png"
+                    alt="Marka geometris dan wordmark Pusa Studio"
+                    class="orbital-media-img"
+                    width="993"
+                    height="376"
+                    loading="lazy"
+                    decoding="async"
+                    data-safe-img
+                  />
+                  <span class="orbital-media-fallback">PUSA STUDIO</span>
+                </div>
+                <div class="orbital-card-foot">
+                  <h3 class="orbital-card-title">Pusa Studio</h3>
+                  <span class="orbital-card-scope">Identitas Studio Digital</span>
+                </div>
+              </article>
+
+              <article class="orbital-card" data-index="8" data-title="Saturasi" data-category="Logo &amp; Brand Identity" role="listitem" tabindex="0">
+                <div class="orbital-card-top">
+                  <span class="orbital-card-idx">09</span>
+                  <span class="orbital-card-cat">Logo &amp; Brand Identity</span>
+                </div>
+                <div class="orbital-media-stage" data-img-container>
+                  <img
+                    src="portofolio/saturasi.png"
+                    alt="Logomark dan wordmark Saturasi"
+                    class="orbital-media-img orbital-media-img--padded"
+                    width="4500"
+                    height="4500"
+                    loading="lazy"
+                    decoding="async"
+                    data-safe-img
+                  />
+                  <span class="orbital-media-fallback">SATURASI</span>
+                </div>
+                <div class="orbital-card-foot">
+                  <h3 class="orbital-card-title">Saturasi</h3>
+                  <span class="orbital-card-scope">Media Editorial</span>
+                </div>
+              </article>
+
+              <article class="orbital-card" data-index="9" data-title="Tauco Smakdaku" data-category="Graphic &amp; Commercial Design" role="listitem" tabindex="0">
+                <div class="orbital-card-top">
+                  <span class="orbital-card-idx">10</span>
+                  <span class="orbital-card-cat">Graphic &amp; Commercial Design</span>
+                </div>
+                <div class="orbital-media-stage" data-img-container>
+                  <img
+                    src="portofolio/SMAKDAKU.png"
+                    alt="Identitas merek dan kemasan Tauco Smakdaku"
+                    class="orbital-media-img orbital-media-img--padded"
+                    width="2363"
+                    height="2363"
+                    loading="lazy"
+                    decoding="async"
+                    data-safe-img
+                  />
+                  <span class="orbital-media-fallback">SMAKDAKU</span>
+                </div>
+                <div class="orbital-card-foot">
+                  <h3 class="orbital-card-title">Tauco Smakdaku</h3>
+                  <span class="orbital-card-scope">Kemasan &amp; Identitas</span>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="container orbital-footer-bar">
+            <div class="orbital-progress-track" aria-hidden="true">
+              <div class="orbital-progress-fill" id="orbital-progress-fill"></div>
+            </div>
+            <span class="orbital-scroll-hint">Gulir atau pilih karya untuk menjelajahi arsip</span>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="footer-bottom">
-        <p>© 2026 Cognita Virtual Agency. All rights reserved.</p>
-        <p class="footer-colophon">EDITORIAL ARCHIVE // GEN 01 PRE-DEBUT</p>
+    <!-- Studio Introduction Section (#studio) -->
+    <section id="studio" class="studio-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-index">02 // Profil Studio</span>
+            <h2 class="section-title">Ketajaman Estetika &amp; Rekayasa Presisi</h2>
+          </div>
+          <p class="section-note">
+            Studio desain independen berorientasi strategis untuk identitas merek, komunikasi visual, dan UI/UX.
+          </p>
+        </div>
+
+        <div class="studio-layout">
+          <div class="studio-narrative">
+            <p class="studio-statement">
+              COGNITA Design Studio berfokus pada penciptaan <span class="hero-title-accent">identitas merek, komunikasi visual terstruktur, dan rekayasa antarmuka digital</span> yang berfungsi sebagai alat bisnis efektif dan terukur.
+            </p>
+            <p class="studio-copy">
+              Didirikan dan dipimpin langsung oleh <strong>M. Safwan Ruslan Abdullah Fauzie</strong>, COGNITA memadukan latar belakang <em>Desain Komunikasi Visual</em> dan <em>Teknik Informatika</em>. Perspektif ganda ini menghadirkan kedalaman eksplorasi visual yang dipadukan dengan struktur rapi dan kesiapan teknis (<em>engineering-ready execution</em>) di berbagai skala media.
+            </p>
+
+            <!-- Filosofi Identitas Visual: The Vortex of C -->
+            <div class="studio-subblock" aria-label="Filosofi Identitas Visual The Vortex of C">
+              <span class="meta-label">Filosofi Identitas Visual // &ldquo;The Vortex of C&rdquo;</span>
+              <div class="vortex-pillars">
+                <article class="vortex-pillar">
+                  <h3 class="vortex-pillar-title">Empat Pilar Disiplin</h3>
+                  <p class="vortex-pillar-desc">Empat kurva huruf &lsquo;C&rsquo; yang saling mengunci mewakili Brand &amp; Logo Identity, Graphic Design, UI/UX Design, dan Interactive Digital Experiences dalam satu ekosistem selaras.</p>
+                </article>
+                <article class="vortex-pillar">
+                  <h3 class="vortex-pillar-title">Gerak &amp; Presisi</h3>
+                  <p class="vortex-pillar-desc">Lengkungan tajam yang dinamis melambangkan pemikiran kreatif adaptif terhadap tren digital modern di atas konstruksi geometris berpresisi tinggi.</p>
+                </article>
+                <article class="vortex-pillar">
+                  <h3 class="vortex-pillar-title">Spektrum Cyan &amp; Deep Teal</h3>
+                  <p class="vortex-pillar-desc">Perpaduan Cyan (#00E5FF) dan Deep Teal (#164E5E) merepresentasikan kejernihan visi kreatif, inovasi teknologi, dan kedalaman analisis strategi desain.</p>
+                </article>
+              </div>
+            </div>
+
+            <!-- 3 Prinsip Kerja (Core Principles) -->
+            <div class="studio-subblock">
+              <span class="meta-label">3 Prinsip Kerja // Core Principles</span>
+              <div class="studio-principles" aria-label="Prinsip kerja utama COGNITA">
+                <article class="principle-card">
+                  <span class="principle-idx">01 // CLARITY</span>
+                  <h3 class="principle-title">Clarity Over Clutter</h3>
+                  <p class="principle-desc">Mengeliminasi elemen dekoratif yang tidak esensial agar pesan utama brand tertangkap audiens dalam hitungan detik.</p>
+                </article>
+
+                <article class="principle-card">
+                  <span class="principle-idx">02 // SCALABILITY</span>
+                  <h3 class="principle-title">Scalability by Design</h3>
+                  <p class="principle-desc">Sistem visual dirancang beradaptasi mulus di seluruh medium—mulai dari favicon 16×16 piksel, layar ponsel, hingga baliho fisik skala besar.</p>
+                </article>
+
+                <article class="principle-card">
+                  <span class="principle-idx">03 // ENGINEERING</span>
+                  <h3 class="principle-title">Design Meets Engineering</h3>
+                  <p class="principle-desc">Setiap aset disiapkan dengan struktur layer rapi, variabel warna, dan dokumentasi siap integrasi ke pengembangan software.</p>
+                </article>
+              </div>
+            </div>
+
+            <!-- Leadership & Tokens Row -->
+            <div class="studio-meta-bar">
+              <div class="studio-lead-credit">
+                <span class="meta-label">Kepemimpinan &amp; Basis Studio</span>
+                <span class="studio-lead-name">M. Safwan Ruslan Abdullah Fauzie</span>
+                <span class="studio-lead-role">Principal / Founder · Cianjur, Jawa Barat</span>
+              </div>
+
+              <div class="token-swatches" aria-label="Spektrum warna COGNITA">
+                <span class="swatch-pill">
+                  <span class="swatch-dot" style="background-color: #070A0F;"></span>
+                  #070A0F
+                </span>
+                <span class="swatch-pill">
+                  <span class="swatch-dot" style="background-color: #0A0E14;"></span>
+                  #0A0E14
+                </span>
+                <span class="swatch-pill">
+                  <span class="swatch-dot" style="background-color: #00E5FF;"></span>
+                  #00E5FF
+                </span>
+                <span class="swatch-pill">
+                  <span class="swatch-dot" style="background-color: #164E5E;"></span>
+                  #164E5E
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-specimens-col">
+            <div class="specimens-header">
+              <span class="meta-label">Sistem Identitas // Varian Resmi Logo</span>
+            </div>
+            <div class="logo-specimens" aria-label="Varian Resmi Logo COGNITA">
+              <div class="specimen-card">
+                <div class="specimen-media" data-img-container>
+                  <img
+                    src="logo/White%20Cognita.svg"
+                    alt="Lockup logo White Cognita"
+                    class="specimen-img"
+                    width="645"
+                    height="848"
+                    loading="lazy"
+                    decoding="async"
+                    fetchpriority="low"
+                    data-safe-img
+                  />
+                  <span class="specimen-fallback">WHITE</span>
+                </div>
+                <span class="specimen-label">White Cognita</span>
+              </div>
+
+              <div class="specimen-card">
+                <div class="specimen-media" data-img-container>
+                  <img
+                    src="logo/Cyan%20Cognita.svg"
+                    alt="Lockup logo Cyan Cognita"
+                    class="specimen-img"
+                    width="645"
+                    height="848"
+                    loading="lazy"
+                    decoding="async"
+                    fetchpriority="low"
+                    data-safe-img
+                  />
+                  <span class="specimen-fallback">CYAN</span>
+                </div>
+                <span class="specimen-label">Cyan Cognita</span>
+              </div>
+
+              <div class="specimen-card specimen-card--light-surface">
+                <div class="specimen-media" data-img-container>
+                  <img
+                    src="logo/Dark%20Cyan%20Cognita.svg"
+                    alt="Lockup logo Dark Cyan Cognita"
+                    class="specimen-img"
+                    width="645"
+                    height="848"
+                    loading="lazy"
+                    decoding="async"
+                    fetchpriority="low"
+                    data-safe-img
+                  />
+                  <span class="specimen-fallback">DARK CYAN</span>
+                </div>
+                <span class="specimen-label">Dark Cyan Cognita</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Layanan Utama & Lingkup Pekerjaan -->
+        <div class="studio-band">
+          <div class="studio-band-head">
+            <span class="meta-label">Layanan Utama &amp; Lingkup Pekerjaan</span>
+            <h3 class="studio-band-title">Empat Disiplin Solusi Desain</h3>
+          </div>
+          <div class="studio-services-grid">
+            <article class="studio-service-card">
+              <span class="principle-idx">01 // BRANDING</span>
+              <h4 class="service-card-title">Logo &amp; Brand Identity</h4>
+              <p class="service-card-desc">Membangun wajah dan sistem visual merek yang mudah diingat, presisi, dan membedakan posisi bisnis dari kompetitor.</p>
+              <ul class="service-deliverables">
+                <li>Primary &amp; Secondary Logo (Vektor SVG/AI/EPS)</li>
+                <li>Color Palette &amp; Typography System</li>
+                <li>Mini Brand Guidelines (PDF) &amp; Mockup Realistis</li>
+              </ul>
+            </article>
+
+            <article class="studio-service-card">
+              <span class="principle-idx">02 // PRODUCT UI/UX</span>
+              <h4 class="service-card-title">UI/UX &amp; Interactive Web Design</h4>
+              <p class="service-card-desc">Merancang pengalaman pengguna serta antarmuka aplikasi/website yang modern, responsif, dan berorientasi konversi bisnis.</p>
+              <ul class="service-deliverables">
+                <li>User Flow Architecture &amp; Wireframing</li>
+                <li>High-Fidelity UI Design (Figma) &amp; Prototype</li>
+                <li>Design System, Style Guide &amp; UI Tokens</li>
+              </ul>
+            </article>
+
+            <article class="studio-service-card">
+              <span class="principle-idx">03 // COMMERCIAL</span>
+              <h4 class="service-card-title">Graphic &amp; Commercial Design</h4>
+              <p class="service-card-desc">Eksekusi komunikasi visual strategis untuk memperkuat pemasaran, peluncuran produk baru, dan identitas acara komersial.</p>
+              <ul class="service-deliverables">
+                <li>Social Media Campaign &amp; Carousel Kit</li>
+                <li>Key Visual (KV), Poster High-Res &amp; Pitch Deck</li>
+                <li>Custom Apparel, Packaging &amp; Merchandise</li>
+              </ul>
+            </article>
+
+            <article class="studio-service-card">
+              <span class="principle-idx">04 // CUSTOM ASSETS</span>
+              <h4 class="service-card-title">Custom Visual &amp; Motion Assets</h4>
+              <p class="service-card-desc">Penyediaan elemen grafis kustom untuk meningkatkan daya tarik visual merek di berbagai platform digital modern.</p>
+              <ul class="service-deliverables">
+                <li>Custom Iconography &amp; Illustration Set</li>
+                <li>Brand Motion Assets / Micro-animations</li>
+                <li>Sistem Visual Kampanye Pemasaran Terpadu</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- 4-Step Workflow -->
+        <div class="studio-band">
+          <div class="studio-band-head">
+            <span class="meta-label">Alur Kolaborasi Klien // 4-Step Workflow</span>
+            <h3 class="studio-band-title">Dari Brief Awal hingga Aset Siap Produksi</h3>
+          </div>
+          <div class="studio-workflow-grid">
+            <article class="workflow-step">
+              <span class="workflow-num">Tahap 01</span>
+              <h4 class="workflow-title">Discovery &amp; Project Brief</h4>
+              <p class="workflow-desc">Membedah tujuan bisnis, target audiens, analisis kompetitor, referensi visual, dan parameter proyek sebelum eksekusi dimulai.</p>
+            </article>
+
+            <article class="workflow-step">
+              <span class="workflow-num">Tahap 02</span>
+              <h4 class="workflow-title">Strategic Concept &amp; Exploration</h4>
+              <p class="workflow-desc">Penyusunan arah visual, kurasi moodboard, dan eksplorasi alternatif konsep awal yang selaras dengan posisi merek.</p>
+            </article>
+
+            <article class="workflow-step">
+              <span class="workflow-num">Tahap 03</span>
+              <h4 class="workflow-title">Precision Execution &amp; Iteration</h4>
+              <p class="workflow-desc">Pengembangan konsep terpilih secara mendetail melalui sesi umpan balik terstruktur hingga mencapai standar kualitas tertinggi.</p>
+            </article>
+
+            <article class="workflow-step">
+              <span class="workflow-num">Tahap 04</span>
+              <h4 class="workflow-title">Final Handoff &amp; Production Files</h4>
+              <p class="workflow-desc">Penyerahan master vektor utuh, file sumber Figma terstruktur, panduan penggunaan, dan ekspor media beresolusi tinggi.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Discuss Section — Interactive Project Brief Form (#discuss) -->
+    <section id="discuss" class="studio-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-index">03 // Inisiasi Proyek</span>
+            <h2 class="section-title">Mulai Brief Proyek Anda</h2>
+          </div>
+          <p class="section-note">
+            Pilih kategori layanan, tentukan estimasi waktu, dan siapkan ringkasan brief untuk konsultasi bersama COGNITA.
+          </p>
+        </div>
+
+        <div class="discuss-grid">
+          <!-- Left Context Column -->
+          <aside class="discuss-aside">
+            <div class="discuss-aside-card">
+              <span class="meta-label">Detail Studio &amp; Kontak</span>
+              <h3 class="discuss-aside-title">Siap membangun identitas visual yang tajam atau memperbarui pengalaman digital produk Anda?</h3>
+              <p class="discuss-desc">
+                COGNITA bermitra bersama startup, produk digital, UMKM &amp; komersial skala menengah, serta kreator maupun agensi. Lengkapi brief di samping untuk menyusun ringkasan proyek yang siap dikirim melalui email atau disalin ke WhatsApp.
+              </p>
+
+              <dl class="discuss-details">
+                <div class="discuss-detail-row">
+                  <dt>Studio</dt>
+                  <dd>COGNITA Design Studio</dd>
+                </div>
+                <div class="discuss-detail-row">
+                  <dt>Principal / Founder</dt>
+                  <dd>M. Safwan Ruslan Abdullah Fauzie</dd>
+                </div>
+                <div class="discuss-detail-row">
+                  <dt>Basis Operasional</dt>
+                  <dd>Cianjur, Jawa Barat, Indonesia (Nasional &amp; Internasional / Remote)</dd>
+                </div>
+                <div class="discuss-detail-row">
+                  <dt>Konsultasi &amp; Diskusi</dt>
+                  <dd>Senin – Sabtu, 09.00 – 21.00 WIB</dd>
+                </div>
+                <div class="discuss-detail-row">
+                  <dt>Email Langsung</dt>
+                  <dd><a href="mailto:hello@cognitastudio.com" class="discuss-inline-link">hello@cognitastudio.com</a></dd>
+                </div>
+              </dl>
+            </div>
+          </aside>
+
+          <!-- Right Interactive Form / Confirmation Column -->
+          <div class="brief-panel">
+            <form class="brief-form" id="brief-form" novalidate>
+              <!-- Service Selection Chips (4 Company Profile Categories) -->
+              <fieldset class="brief-fieldset">
+                <legend class="brief-label">
+                  Layanan yang Dibutuhkan <span class="req" aria-hidden="true">*</span>
+                  <span class="brief-label-hint">Pilih satu atau lebih</span>
+                </legend>
+                <div class="service-chips" id="service-chips" role="group" aria-describedby="error-services">
+                  <button type="button" class="service-chip" data-service="Logo & Brand Identity" aria-pressed="false">
+                    <span class="chip-indicator" aria-hidden="true"></span>
+                    <span>Logo &amp; Brand Identity</span>
+                  </button>
+                  <button type="button" class="service-chip" data-service="UI/UX & Interactive Web Design" aria-pressed="false">
+                    <span class="chip-indicator" aria-hidden="true"></span>
+                    <span>UI/UX &amp; Interactive Web Design</span>
+                  </button>
+                  <button type="button" class="service-chip" data-service="Graphic & Commercial Design" aria-pressed="false">
+                    <span class="chip-indicator" aria-hidden="true"></span>
+                    <span>Graphic &amp; Commercial Design</span>
+                  </button>
+                  <button type="button" class="service-chip" data-service="Custom Visual & Motion Assets" aria-pressed="false">
+                    <span class="chip-indicator" aria-hidden="true"></span>
+                    <span>Custom Visual &amp; Motion Assets</span>
+                  </button>
+                </div>
+                <p class="field-error" id="error-services" role="alert" aria-live="polite"></p>
+              </fieldset>
+
+              <!-- Name & Contact -->
+              <div class="brief-row">
+                <div class="brief-field">
+                  <label class="brief-label" for="brief-name">
+                    Nama Lengkap / Brand <span class="req" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="brief-name"
+                    name="clientName"
+                    class="brief-input"
+                    placeholder="cth. Nadia Pratama / Studio Karsa"
+                    autocomplete="name"
+                    required
+                    aria-describedby="error-name"
+                  />
+                  <p class="field-error" id="error-name" role="alert" aria-live="polite"></p>
+                </div>
+
+                <div class="brief-field">
+                  <label class="brief-label" for="brief-contact">
+                    Email atau WhatsApp <span class="req" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="brief-contact"
+                    name="clientContact"
+                    class="brief-input"
+                    placeholder="nama@perusahaan.com atau +62 812..."
+                    required
+                    aria-describedby="error-contact"
+                  />
+                  <p class="field-error" id="error-contact" role="alert" aria-live="polite"></p>
+                </div>
+              </div>
+
+              <!-- Timeline / Project Scope -->
+              <div class="brief-field">
+                <label class="brief-label" for="brief-timeline">
+                  Estimasi Waktu &amp; Lingkup Proyek <span class="req" aria-hidden="true">*</span>
+                </label>
+                <div class="select-wrap">
+                  <select
+                    id="brief-timeline"
+                    name="timeline"
+                    class="brief-input brief-select"
+                    required
+                    aria-describedby="error-timeline"
+                  >
+                    <option value="">Pilih estimasi waktu / lingkup proyek</option>
+                    <option value="2–4 Minggu · Sprint Fokus (Logo / Key Visual)">2–4 Minggu · Sprint Fokus (Logo / Key Visual)</option>
+                    <option value="1–2 Bulan · Sistem Brand atau UI/UX Lengkap">1–2 Bulan · Sistem Brand atau UI/UX Lengkap</option>
+                    <option value="Berkelanjutan · Dukungan Produksi Desain / Retainer">Berkelanjutan · Dukungan Produksi Desain / Retainer</option>
+                    <option value="Fleksibel · Diskusikan Lingkup Bersama">Fleksibel · Diskusikan Lingkup Bersama</option>
+                  </select>
+                </div>
+                <p class="field-error" id="error-timeline" role="alert" aria-live="polite"></p>
+              </div>
+
+              <!-- Project Description -->
+              <div class="brief-field">
+                <label class="brief-label" for="brief-summary">
+                  Ringkasan Kebutuhan Proyek <span class="req" aria-hidden="true">*</span>
+                </label>
+                <textarea
+                  id="brief-summary"
+                  name="projectBrief"
+                  class="brief-input brief-textarea"
+                  rows="4"
+                  placeholder="Ceritakan konteks merek atau produk Anda, target audiens, deliverable yang dibutuhkan, dan tautan referensi jika ada..."
+                  required
+                  aria-describedby="error-summary"
+                ></textarea>
+                <p class="field-error" id="error-summary" role="alert" aria-live="polite"></p>
+              </div>
+
+              <!-- Form Status Banner (Validation Summary / Ready State) -->
+              <div class="brief-status-banner" id="brief-status-banner" role="status" aria-live="polite" hidden></div>
+
+              <div class="brief-submit-row">
+                <button type="submit" class="btn btn-primary brief-submit-btn" id="brief-submit">
+                  <span class="brief-submit-label">Siapkan &amp; Kirim Brief</span>
+                  <span aria-hidden="true">&#8594;</span>
+                </button>
+                <span class="brief-privacy-note">Kompatibel hosting statis: menyusun ringkasan brief instan untuk email atau WhatsApp.</span>
+              </div>
+            </form>
+
+            <!-- Confirmation Summary State -->
+            <div class="brief-confirmation" id="brief-confirmation" role="status" aria-live="polite" hidden>
+              <div class="confirmation-head">
+                <span class="confirmation-badge">BRIEF SIAP DIKIRIM</span>
+                <span class="confirmation-ref" id="confirm-ref">REF // CGN-0000</span>
+              </div>
+
+              <h3 class="confirmation-title">Terima kasih, <span id="confirm-client-heading">Rekan</span>.</h3>
+              <p class="confirmation-desc">
+                Ringkasan brief proyek Anda telah tersusun. Kirimkan langsung melalui aplikasi email atau salin teks terstruktur untuk dibagikan via WhatsApp pada jam konsultasi (Senin – Sabtu, 09.00 – 21.00 WIB).
+              </p>
+
+              <dl class="confirmation-summary">
+                <div class="confirm-row">
+                  <dt>Layanan</dt>
+                  <dd id="confirm-services">—</dd>
+                </div>
+                <div class="confirm-row">
+                  <dt>Klien</dt>
+                  <dd id="confirm-name">—</dd>
+                </div>
+                <div class="confirm-row">
+                  <dt>Kontak</dt>
+                  <dd id="confirm-contact">—</dd>
+                </div>
+                <div class="confirm-row">
+                  <dt>Estimasi</dt>
+                  <dd id="confirm-timeline">—</dd>
+                </div>
+                <div class="confirm-row">
+                  <dt>Ringkasan</dt>
+                  <dd id="confirm-brief">—</dd>
+                </div>
+              </dl>
+
+              <div class="confirmation-actions">
+                <a href="mailto:hello@cognitastudio.com" class="btn btn-primary" id="confirm-mailto">
+                  Kirim via Aplikasi Email
+                </a>
+                <button type="button" class="btn btn-secondary" id="confirm-copy">
+                  Salin Ringkasan Brief
+                </button>
+                <button type="button" class="btn-text-action" id="confirm-edit">
+                  Ubah atau Buat Brief Baru
+                </button>
+              </div>
+              <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="brand-mark-box" data-img-container>
+          <img
+            src="logo/White%20Cognita.svg"
+            alt=""
+            class="brand-mark-img"
+            width="24"
+            height="24"
+            loading="lazy"
+            decoding="async"
+            data-safe-img
+          />
+          <svg class="brand-mark-fallback" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <circle cx="16" cy="16" r="11" stroke="currentColor" stroke-width="2" />
+            <path d="M22 10.5A8 8 0 1 0 22 21.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="footer-copy">© 2026 COGNITA Design Studio · Cianjur, Jawa Barat</span>
+      </div>
+
+      <div class="footer-links">
+        <a href="#work" class="footer-link">Work</a>
+        <a href="#studio" class="footer-link">Studio</a>
+        <a href="#discuss" class="footer-link">Discuss</a>
       </div>
     </div>
   </footer>
-
-  <!-- Registration Modal -->
-  <div class="modal-overlay" id="modal-overlay" aria-hidden="true">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-label="Initiate Dialogue Form">
-      <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
-
-      <div class="modal-header">
-        <span class="modal-tag">SECURE CHANNEL // ENCRYPTED</span>
-        <h2 class="modal-title">Initiate Dialogue</h2>
-        <p class="modal-subtitle">Select your protocol and transmit your dossier.</p>
-      </div>
-
-      <!-- Form State -->
-      <form class="modal-form" id="modal-form" novalidate>
-        <div class="form-group">
-          <label class="form-label">Jalur Pendaftaran <span class="req">*</span></label>
-          <div class="radio-group">
-            <label class="radio-option">
-              <input type="radio" name="pathway" value="talent" required>
-              <span class="radio-custom"></span>
-              Talent Audition (Calon VTuber)
-            </label>
-            <label class="radio-option">
-              <input type="radio" name="pathway" value="brand">
-              <span class="radio-custom"></span>
-              Brand / Sponsorship Partnership
-            </label>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label" for="f-name">Nama Lengkap / Nama Panggilan <span class="req">*</span></label>
-            <input type="text" id="f-name" name="name" class="form-input" placeholder="Your name or alias" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="f-email">Alamat Email <span class="req">*</span></label>
-            <input type="email" id="f-email" name="email" class="form-input" placeholder="your@email.com" required>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="f-social">Username Discord / X (Twitter) <span class="req">*</span></label>
-          <input type="text" id="f-social" name="social" class="form-input" placeholder="@username" required>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="f-portfolio">Link Portofolio / Sampel Suara / Channel <span class="opt">(opsional)</span></label>
-          <input type="url" id="f-portfolio" name="portfolio" class="form-input" placeholder="https://...">
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="f-message">Konsep Karakter / Pesan Singkat</label>
-          <textarea id="f-message" name="message" class="form-textarea" rows="4" placeholder="Describe your character concept or message..."></textarea>
-        </div>
-
-        <div class="form-group">
-          <label class="checkbox-option">
-            <input type="checkbox" id="f-nda" name="nda" required>
-            <span class="checkbox-custom"></span>
-            <span>Saya menyetujui Kontrak &amp; NDA Cognita Virtual Agency dan bersedia memenuhi persyaratan yang berlaku. <span class="req">*</span></span>
-          </label>
-        </div>
-
-        <button type="submit" class="btn-submit">
-          <span class="btn-submit-text">TRANSMIT DOSSIER</span>
-          <span class="btn-submit-arrow">→</span>
-        </button>
-      </form>
-
-      <!-- Transmitting State -->
-      <div class="modal-transmitting" id="modal-transmitting" style="display:none;">
-        <div class="transmit-spinner"></div>
-        <p class="transmit-text">TRANSMITTING ENCRYPTED DOSSIER...</p>
-        <div class="transmit-progress"><div class="transmit-bar"></div></div>
-      </div>
-
-      <!-- Success: Candidate Pass Card -->
-      <div class="modal-pass" id="modal-pass" style="display:none;">
-        <div class="pass-card">
-          <div class="pass-header">
-            <span class="pass-agency">COGNITA VIRTUAL AGENCY</span>
-            <span class="pass-status">REGISTRATION CONFIRMED</span>
-          </div>
-          <div class="pass-logo-line">
-            <span class="pass-logo-text">COGNITA.</span>
-            <span class="pass-gen">GEN 01</span>
-          </div>
-          <div class="pass-divider"></div>
-          <div class="pass-field">
-            <span class="pass-field-label">CANDIDATE</span>
-            <span class="pass-field-value" id="pass-name">—</span>
-          </div>
-          <div class="pass-field">
-            <span class="pass-field-label">PATHWAY</span>
-            <span class="pass-field-value" id="pass-pathway">—</span>
-          </div>
-          <div class="pass-field">
-            <span class="pass-field-label">REGISTRATION ID</span>
-            <span class="pass-field-value" id="pass-regid">—</span>
-          </div>
-          <div class="pass-divider"></div>
-          <p class="pass-note">Your dossier has been received. Our team will establish contact within 72 hours via your registered email. Keep this ID for reference.</p>
-          <div class="pass-scanline" aria-hidden="true"></div>
-        </div>
-        <button class="btn-pass-close" id="btn-pass-close">CLOSE TRANSMISSION</button>
-      </div>
-
-    </div>
-  </div>
-
 </body>
 
 </html>
