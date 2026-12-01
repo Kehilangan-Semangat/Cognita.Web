@@ -1,10 +1,10 @@
 /**
- * COGNITA Design Studio — script.js
+ * COGNITA Design Studio — Silky-Smooth 60fps Constellation Orbit & L-to-R Showcase
  * Modules:
- * 1. Safe image validation & fallback for logo/portfolio assets
- * 2. Minimalist navbar scroll state, anchor jumps & active section sync
- * 3. Accessible mobile navigation drawer
- * 4. Interactive Orbital / Radial Scroll Showcase (#work)
+ * 1. Safe image validation & fallback
+ * 2. Brief Vortex Splash Screen (sessionStorage guard + reduced-motion skip)
+ * 3. Cached navbar height, smooth anchors & accessible mobile drawer
+ * 4. Collision-free constellation orbit (dt <= 0.05s, damped velocity) -> easeInOutCubic L-to-R carousel
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -12,7 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const navToggle = document.getElementById('nav-toggle');
   const mobileDrawer = document.getElementById('mobile-drawer');
   const mobileLinks = mobileDrawer ? Array.from(mobileDrawer.querySelectorAll('a')) : [];
-  const desktopNavLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const mobileLayoutQuery = window.matchMedia('(max-width: 768px)');
 
@@ -43,63 +42,66 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ------------------------------------------------------------------------
-     2. Navbar Scroll State, Anchor Jumps & Active Section Indicator
+     2. Brief Vortex Splash Screen (Once Per Browser Session)
      ------------------------------------------------------------------------ */
-  const navHeight = siteNav ? siteNav.offsetHeight : 60;
-  const trackedSections = ['work', 'studio', 'discuss']
-    .map((id) => document.getElementById(id))
-    .filter(Boolean);
+  const splashEl = document.getElementById('vortex-splash');
+  const SPLASH_KEY = 'cognita_splash_seen';
 
-  function updateActiveNavLink() {
-    const probeY = window.scrollY + navHeight + window.innerHeight * 0.35;
-    let activeId = '';
-
-    trackedSections.forEach((section) => {
-      const top = section.offsetTop;
-      const bottom = top + section.offsetHeight;
-      if (probeY >= top && probeY < bottom) {
-        activeId = `#${section.id}`;
-      }
-    });
-
-    desktopNavLinks.forEach((link) => {
-      link.classList.toggle('is-active', link.getAttribute('href') === activeId);
-    });
+  function finishSplashImmediately() {
+    if (!splashEl) return;
+    splashEl.classList.add('is-done');
+    splashEl.hidden = true;
   }
 
-  function updateNavbarScroll() {
-    if (siteNav) {
-      siteNav.classList.toggle('is-scrolled', window.scrollY > 24);
+  if (splashEl) {
+    let alreadySeen = false;
+    try {
+      alreadySeen = sessionStorage.getItem(SPLASH_KEY) === '1';
+    } catch (_err) {
+      alreadySeen = false;
     }
-    updateActiveNavLink();
-  }
 
-  // Smooth anchor jumps aligned cleanly to navbar height (avoids pinned gaps)
-  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener('click', (event) => {
-      const targetSelector = anchor.getAttribute('href');
-      if (!targetSelector || targetSelector === '#') return;
-
-      const targetEl = document.querySelector(targetSelector);
-      if (!targetEl) return;
-
-      event.preventDefault();
-      const behavior = reducedMotionQuery.matches ? 'auto' : 'smooth';
-      const targetTop = targetSelector === '#top'
-        ? 0
-        : Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - navHeight);
-
-      window.scrollTo({ top: targetTop, behavior });
-
-      if (history.replaceState) {
-        history.replaceState(null, '', targetSelector);
+    if (
+      alreadySeen ||
+      reducedMotionQuery.matches ||
+      document.documentElement.classList.contains('splash-skip')
+    ) {
+      finishSplashImmediately();
+    } else {
+      try {
+        sessionStorage.setItem(SPLASH_KEY, '1');
+      } catch (_err) {
+        // Ignore storage restrictions
       }
-    });
-  });
+
+      window.setTimeout(() => {
+        splashEl.classList.add('is-leaving');
+
+        const cleanupSplash = () => {
+          splashEl.classList.add('is-done');
+          splashEl.hidden = true;
+        };
+
+        splashEl.addEventListener('transitionend', cleanupSplash, { once: true });
+        window.setTimeout(cleanupSplash, 450);
+      }, 860);
+    }
+  }
 
   /* ------------------------------------------------------------------------
-     3. Accessible Mobile Navigation Drawer
+     3. Navbar Scroll State & Accessible Mobile Drawer
      ------------------------------------------------------------------------ */
+  let navIsScrolled = null;
+
+  function updateNavbarScroll() {
+    if (!siteNav) return;
+    const scrolled = window.scrollY > 24;
+    if (scrolled !== navIsScrolled) {
+      navIsScrolled = scrolled;
+      siteNav.classList.toggle('is-scrolled', scrolled);
+    }
+  }
+
   function setDrawerOpen(open, { returnFocus = false } = {}) {
     if (!navToggle || !mobileDrawer) return;
 
@@ -149,528 +151,749 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ------------------------------------------------------------------------
-     4. Interactive Orbital / Radial Scroll Showcase (#work)
+     4. Collision-Free Constellation Orbit -> Damped Morph -> L-to-R Carousel
      ------------------------------------------------------------------------ */
-  const runway = document.getElementById('orbital-runway');
-  const sticky = runway ? runway.querySelector('.orbital-sticky') : null;
-  const stage = document.getElementById('orbital-stage');
-  const track = document.getElementById('orbital-track');
-  const vortex = document.getElementById('orbital-vortex');
-  const countEl = document.getElementById('orbital-count');
-  const activeTitleEl = document.getElementById('orbital-active-title');
-  const progressFill = document.getElementById('orbital-progress-fill');
-  const prevBtn = document.getElementById('orbital-prev');
-  const nextBtn = document.getElementById('orbital-next');
-  const cards = track ? Array.from(track.querySelectorAll('.orbital-card')) : [];
+  const runwayEl = document.getElementById('work');
+  const stageEl = document.getElementById('showcase-stage');
+  const guidesEl = runwayEl ? runwayEl.querySelector('.orbit-guides') : null;
+  const vortexEl = document.getElementById('orbit-vortex-ambient');
+  const heroCenterEl = document.getElementById('hero-center');
+  const cardsLayerEl = document.getElementById('orbit-cards-layer');
+  const orbitCards = cardsLayerEl ? Array.from(cardsLayerEl.querySelectorAll('.orbit-card')) : [];
 
-  let currentIndex = 0;
+  const MORPH_END = 0.16;          // Phase B morph spans 0 -> 0.16; Phase C carousel spans 0.16 -> 1.0
+  const IDLE_ANGULAR_SPEED = 0.11; // Single shared angular velocity (rad/s, ~57s calm revolution)
+  const SUPERELLIPSE_EXP = 3.5;    // Smooth squircle perimeter prevents diagonal Hero overlaps & snaps
+  const BOB_AMPLITUDE = 6;         // Subtle +/-6px independent vertical sine bob
+  const SPEED_DAMP_RATE = 9;       // Frame-rate-independent velocity damping constant (1/s)
+
+  // Well-spaced deterministic angular slots + varied radii & scale (0.82-1.02)
+  const CONSTELLATION_NODES = [
+    { deg: 4,   rxF: 0.98, ryF: 0.93, scaleM: 0.98, op: 0.94, bobRate: 0.85, phase: 0.2 },
+    { deg: 40,  rxF: 0.93, ryF: 0.97, scaleM: 0.84, op: 0.78, bobRate: 1.10, phase: 1.4 },
+    { deg: 76,  rxF: 0.97, ryF: 0.95, scaleM: 0.92, op: 0.88, bobRate: 0.95, phase: 2.7 },
+    { deg: 111, rxF: 0.92, ryF: 0.99, scaleM: 0.82, op: 0.74, bobRate: 1.07, phase: 3.9 },
+    { deg: 148, rxF: 0.99, ryF: 0.94, scaleM: 1.02, op: 0.96, bobRate: 0.88, phase: 5.0 },
+    { deg: 184, rxF: 0.95, ryF: 0.92, scaleM: 0.87, op: 0.82, bobRate: 1.15, phase: 0.9 },
+    { deg: 220, rxF: 0.99, ryF: 0.97, scaleM: 0.96, op: 0.91, bobRate: 0.91, phase: 2.2 },
+    { deg: 256, rxF: 0.92, ryF: 0.95, scaleM: 0.82, op: 0.72, bobRate: 1.04, phase: 3.6 },
+    { deg: 292, rxF: 0.98, ryF: 1.00, scaleM: 1.00, op: 0.94, bobRate: 0.84, phase: 4.8 },
+    { deg: 328, rxF: 0.93, ryF: 0.92, scaleM: 0.89, op: 0.79, bobRate: 1.12, phase: 5.9 }
+  ];
+
+  const deckHudEl = document.getElementById('deck-hud');
+  const deckCountEl = document.getElementById('deck-count');
+  const deckTitleEl = document.getElementById('deck-title');
+  const deckCatEl = document.getElementById('deck-category');
+  const deckProgressEl = document.getElementById('deck-progress-fill');
+  const deckPrevBtn = document.getElementById('deck-prev');
+  const deckNextBtn = document.getElementById('deck-next');
+
+  let orbitAngle = 0;
+  let bobTime = 0;
+  let speedFactor = 1;
+  const ORBIT_IDLE_CUTOFF = 0.025;
+  const SHOWCASE_META_REVEAL_AT = 0.04;
+
+  let isHoverPaused = false;
+  let lastTimestamp = null;
   let rafId = null;
+  let metaRevealRafId = null;
+  let currentProgress = 0;
+  let currentActiveIdx = 0;
+  let lastEnvProgress = -1;
+  let lastHudKey = '';
+  let isIdleCardMode = cardsLayerEl ? cardsLayerEl.classList.contains('is-orbit-idle') : true;
+  let isMetaVisible = cardsLayerEl ? cardsLayerEl.classList.contains('is-meta-visible') : false;
 
-  function formatCount(index, total) {
-    const cur = String(index + 1).padStart(2, '0');
-    const max = String(total).padStart(2, '0');
-    return `${cur} / ${max}`;
+  // Cached layout metrics updated strictly on init, load, resize, and breakpoint/font readiness
+  let metrics = {
+    navH: 60,
+    stageW: 1440,
+    stageH: 840,
+    runwayDocTop: 60,
+    runwayBottom: 4740,
+    scrollable: 3840,
+    cardW: 336,
+    cardH: 274,
+    idleCardH: 206,
+    carouselCardH: 274,
+    centerOriginX: 552,
+    centerOriginY: 283,
+    idleCenterOriginY: 317,
+    carouselCenterOriginY: 283,
+    maxHalfX: 582,
+    maxHalfY: 287,
+    orbitBaseScale: 0.49,
+    slotSpacing: 435
+  };
+
+  // Cached per-card DOM handles and dirty-state tracking to eliminate per-frame DOM queries/writes
+  const cardStates = orbitCards.map((card) => ({
+    card,
+    detailLink: card.querySelector('.orbit-card-detail'),
+    opacity: '',
+    pointerEvents: '',
+    zIndex: '',
+    active: false,
+    tabIndex: 0
+  }));
+
+  function clamp(val, min, max) {
+    return Math.min(max, Math.max(min, val));
   }
 
-  function updateHud(index, continuousProgress) {
-    if (index < 0 || index >= cards.length) return;
-    currentIndex = index;
-
-    if (countEl) {
-      countEl.textContent = formatCount(index, cards.length);
-    }
-    if (activeTitleEl) {
-      activeTitleEl.textContent = cards[index].dataset.title || '';
-    }
-    if (progressFill) {
-      const fillRatio = Math.max(1 / cards.length, continuousProgress);
-      progressFill.style.transform = `scaleX(${fillRatio.toFixed(4)})`;
-    }
-    if (prevBtn) {
-      prevBtn.disabled = index === 0;
-    }
-    if (nextBtn) {
-      nextBtn.disabled = index === cards.length - 1;
-    }
-
-    cards.forEach((card, idx) => {
-      card.classList.toggle('is-active', idx === index);
-    });
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
   }
 
-  function clearOrbitalInlineStyles() {
-    cards.forEach((card) => {
-      card.style.transform = '';
-      card.style.opacity = '';
-      card.style.zIndex = '';
-      card.style.pointerEvents = '';
-    });
-    if (vortex) {
-      vortex.style.transform = '';
+  function easeInOutCubic(t) {
+    const c = clamp(t, 0, 1);
+    return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+  }
+
+  function formatCounter(index, total) {
+    return `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+  }
+
+  function computeOrbitPose(idx, angle, timeSec) {
+    const node = CONSTELLATION_NODES[idx % CONSTELLATION_NODES.length];
+    const scale = metrics.orbitBaseScale * node.scaleM;
+    const theta = (node.deg * Math.PI) / 180 + angle;
+
+    const cosT = Math.cos(theta);
+    const sinT = Math.sin(theta);
+    const sq = Math.pow(
+      Math.pow(Math.abs(cosT), SUPERELLIPSE_EXP) + Math.pow(Math.abs(sinT), SUPERELLIPSE_EXP),
+      -1 / SUPERELLIPSE_EXP
+    );
+
+    const bobY = Math.sin(timeSec * node.bobRate + node.phase) * BOB_AMPLITUDE;
+    const x = metrics.maxHalfX * node.rxF * cosT * sq;
+    const y = metrics.maxHalfY * node.ryF * sinT * sq + bobY;
+    const zIndex = Math.round(9 + node.scaleM * 6);
+
+    return { x, y, scale, opacity: node.op, zIndex };
+  }
+
+  // Preserved last orbital poses for each card so morph always starts from exact last (x, y)
+  let lastOrbitPoses = orbitCards.map((_, idx) => computeOrbitPose(idx, 0, 0));
+
+  function updateOrbitPoseCache() {
+    for (let i = 0; i < orbitCards.length; i++) {
+      lastOrbitPoses[i] = computeOrbitPose(i, orbitAngle, bobTime);
     }
   }
 
-  function renderDesktopOrbit() {
-    if (!runway || !sticky || !stage || cards.length === 0) return;
+  function measureMetrics() {
+    if (!stageEl || orbitCards.length === 0) return;
 
-    const runwayRect = runway.getBoundingClientRect();
-    const scrollable = Math.max(1, runway.offsetHeight - sticky.offsetHeight);
-    // Sticky starts locking when runway top reaches navHeight
-    const scrolledPastStart = navHeight - runwayRect.top;
-    const progress = Math.min(1, Math.max(0, scrolledPastStart / scrollable));
+    const navRectH = siteNav ? siteNav.getBoundingClientRect().height : 60;
+    const navH = navRectH > 0 ? navRectH : 60;
+    const stageW = stageEl.clientWidth || window.innerWidth;
+    const stageH = stageEl.clientHeight || Math.max(580, window.innerHeight - navH);
 
-    const maxIdx = cards.length - 1;
-    const activeFloat = progress * maxIdx;
+    const runwayDocTop = runwayEl ? runwayEl.getBoundingClientRect().top + window.scrollY : navH;
+    const runwayHeight = runwayEl ? runwayEl.offsetHeight : Math.max(3200, stageH * 5.2);
+    const runwayBottom = runwayDocTop + runwayHeight;
+    const scrollable = Math.max(1, runwayHeight - stageH);
+
+    const sample = orbitCards[0];
+    let cardW = 336;
+    let carouselCardH = 274;
+    let idleCardH = 206;
+
+    // Pre-measure both uncollapsed carousel height and compact idle height outside the rAF loop
+    if (cardsLayerEl) {
+      const prevIdle = cardsLayerEl.classList.contains('is-orbit-idle');
+      const prevMeta = cardsLayerEl.classList.contains('is-meta-visible');
+
+      cardsLayerEl.classList.remove('is-orbit-idle', 'is-meta-visible');
+      cardW = sample.offsetWidth || 336;
+      carouselCardH = sample.offsetHeight || 274;
+
+      cardsLayerEl.classList.add('is-orbit-idle');
+      idleCardH = sample.offsetHeight || carouselCardH;
+
+      cardsLayerEl.classList.toggle('is-orbit-idle', prevIdle);
+      cardsLayerEl.classList.toggle('is-meta-visible', prevMeta);
+    } else {
+      cardW = sample.offsetWidth || 336;
+      carouselCardH = sample.offsetHeight || 274;
+      idleCardH = carouselCardH;
+    }
+
+    const centerOriginX = (stageW - cardW) * 0.5;
+    const carouselCenterOriginY = (stageH - carouselCardH) * 0.5;
+    const idleCenterOriginY = (stageH - idleCardH) * 0.5;
+
+    const orbitBaseScale = clamp(Math.min(stageW / 2940, stageH / 1690), 0.36, 0.50);
+    const maxVisualW = cardW * (orbitBaseScale * 1.02);
+    const maxVisualH = idleCardH * (orbitBaseScale * 1.02);
+
+    const maxHalfX = Math.max(220, stageW * 0.475 - maxVisualW * 0.5 - 10);
+    const maxHalfY = Math.max(160, stageH * 0.445 - maxVisualH * 0.5 - 12);
+    const slotSpacing = Math.max(cardW * 1.18, Math.min(stageW * 0.35, 435));
+
+    metrics = {
+      navH,
+      stageW,
+      stageH,
+      runwayDocTop,
+      runwayBottom,
+      scrollable,
+      cardW,
+      cardH: carouselCardH,
+      idleCardH,
+      carouselCardH,
+      centerOriginX,
+      centerOriginY: carouselCenterOriginY,
+      idleCenterOriginY,
+      carouselCenterOriginY,
+      maxHalfX,
+      maxHalfY,
+      orbitBaseScale,
+      slotSpacing
+    };
+
+    lastEnvProgress = -1;
+    lastHudKey = '';
+    updateOrbitPoseCache();
+  }
+
+  function computeScrollProgress() {
+    if (!runwayEl || !stageEl) return 0;
+    const scrolled = window.scrollY - (metrics.runwayDocTop - metrics.navH);
+    return clamp(scrolled / metrics.scrollable, 0, 1);
+  }
+
+  function computeCarouselPose(idx, activeFloat) {
+    const delta = idx - activeFloat;
+    const dist = Math.abs(delta);
+
+    const x = delta * metrics.slotSpacing;
+    const y = Math.min(84, delta * delta * 24);
+    const scale = Math.max(0.70, 1 - dist * 0.16);
+
+    let opacity = 0;
+    if (dist <= 1) {
+      opacity = lerp(1, 0.56, dist);
+    } else if (dist <= 2.6) {
+      opacity = lerp(0.56, 0, (dist - 1) / 1.6);
+    }
+
+    const zIndex = dist > 2.6 ? 1 : Math.round(30 - dist * 6);
+    return { x, y, scale, opacity, zIndex };
+  }
+
+  function updateDeckHud(activeIndex, p, isCarouselMode) {
+    currentActiveIdx = activeIndex;
+    const card = orbitCards[activeIndex];
+    if (!card) return;
+
+    const fill = isCarouselMode ? clamp((p - MORPH_END) / (1 - MORPH_END), 0, 1) : 0;
+    const hudKey = `${activeIndex}|${isCarouselMode}|${fill.toFixed(4)}|${p <= 0.002}`;
+    if (hudKey === lastHudKey) return;
+    lastHudKey = hudKey;
+
+    if (deckHudEl) {
+      deckHudEl.classList.toggle('is-deck-mode', isCarouselMode);
+    }
+    if (deckCountEl) {
+      deckCountEl.textContent = formatCounter(activeIndex, orbitCards.length);
+    }
+    if (deckTitleEl) {
+      deckTitleEl.textContent = card.dataset.title || '';
+    }
+    if (deckCatEl) {
+      deckCatEl.textContent = card.dataset.category || '';
+    }
+    if (deckProgressEl) {
+      deckProgressEl.style.transform = `scaleX(${fill.toFixed(4)})`;
+    }
+    if (deckPrevBtn) {
+      deckPrevBtn.disabled = !isCarouselMode && p <= 0.002;
+    }
+    if (deckNextBtn) {
+      deckNextBtn.disabled = isCarouselMode && activeIndex >= orbitCards.length - 1;
+    }
+  }
+
+  function cancelPendingMetaReveal() {
+    if (metaRevealRafId !== null) {
+      window.cancelAnimationFrame(metaRevealRafId);
+      metaRevealRafId = null;
+    }
+  }
+
+  function syncCardChromeVisibility(p) {
+    if (!cardsLayerEl) return;
+
+    const nextIdleMode = p < ORBIT_IDLE_CUTOFF;
+    const nextMetaVisible = p >= SHOWCASE_META_REVEAL_AT;
+    const wasIdleBefore = isIdleCardMode;
+
+    if (nextIdleMode !== isIdleCardMode) {
+      isIdleCardMode = nextIdleMode;
+      cardsLayerEl.classList.toggle('is-orbit-idle', nextIdleMode);
+    }
+
+    if (!nextMetaVisible) {
+      cancelPendingMetaReveal();
+      if (isMetaVisible) {
+        isMetaVisible = false;
+        cardsLayerEl.classList.remove('is-meta-visible');
+      }
+      return;
+    }
+
+    if (isMetaVisible) return;
+
+    // Defer reveal by 1 frame when jumping straight out of idle collapse so CSS transitions opacity 0 -> 1 cleanly
+    if (wasIdleBefore) {
+      if (metaRevealRafId === null) {
+        metaRevealRafId = window.requestAnimationFrame(() => {
+          metaRevealRafId = null;
+          if (!cardsLayerEl || isIdleCardMode || mobileLayoutQuery.matches || reducedMotionQuery.matches) return;
+          isMetaVisible = true;
+          cardsLayerEl.classList.add('is-meta-visible');
+        });
+      }
+    } else {
+      isMetaVisible = true;
+      cardsLayerEl.classList.add('is-meta-visible');
+    }
+  }
+
+  function renderChoreography(p) {
+    if (orbitCards.length === 0) return;
+
+    const maxIdx = orbitCards.length - 1;
+    const morphT = easeInOutCubic(p / MORPH_END);
+    const carouselProgress = clamp((p - MORPH_END) / (1 - MORPH_END), 0, 1);
+    const activeFloat = carouselProgress * maxIdx;
     const activeIndex = Math.round(activeFloat);
+    const isCarouselMode = p >= MORPH_END - 0.02;
 
-    const stageWidth = stage.clientWidth || window.innerWidth;
-    const radius = Math.max(760, stageWidth * 0.72);
-    const angleStepDeg = stageWidth < 1120 ? 25 : 22;
-    const angleStepRad = (angleStepDeg * Math.PI) / 180;
+    syncCardChromeVisibility(p);
 
-    cards.forEach((card, idx) => {
-      const delta = idx - activeFloat;
-      const dist = Math.abs(delta);
+    const originX = metrics.centerOriginX;
+    const originY = isIdleCardMode ? metrics.idleCenterOriginY : metrics.carouselCenterOriginY;
 
-      if (dist > 2.65) {
-        card.style.opacity = '0';
-        card.style.pointerEvents = 'none';
-        card.style.zIndex = '1';
-        return;
+    // Update Hero, guide rings & ambient vortex only when scroll progress shifts
+    if (p !== lastEnvProgress) {
+      lastEnvProgress = p;
+      const heroFade = 1 - easeInOutCubic(p / 0.12);
+
+      if (heroCenterEl) {
+        heroCenterEl.style.transform = `translate3d(0, ${(-38 * (1 - heroFade)).toFixed(2)}px, 0) scale(${(0.95 + 0.05 * heroFade).toFixed(4)})`;
+        heroCenterEl.style.opacity = heroFade.toFixed(3);
+        heroCenterEl.style.pointerEvents = heroFade > 0.25 ? 'auto' : 'none';
       }
 
-      const theta = delta * angleStepRad;
-      const x = radius * Math.sin(theta);
-      const y = radius * (1 - Math.cos(theta));
+      if (guidesEl) {
+        guidesEl.style.opacity = (0.24 + 0.76 * heroFade).toFixed(3);
+      }
 
-      // Gentle radial tilt kept upright and legible
-      const rawTilt = delta * angleStepDeg * 0.44;
-      const tiltDeg = Math.max(-22, Math.min(22, rawTilt));
-
-      const scale = Math.max(0.72, 1 - dist * 0.13);
-      const opacity = Math.max(0, Math.min(1, 1 - dist * 0.36));
-
-      card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) rotate(${tiltDeg.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-      card.style.opacity = opacity.toFixed(3);
-      card.style.zIndex = String(Math.round(30 - dist * 6));
-      card.style.pointerEvents = opacity > 0.12 ? 'auto' : 'none';
-    });
-
-    if (vortex) {
-      const rotation = (progress * 150).toFixed(2);
-      vortex.style.transform = `translate3d(-50%, -50%, 0) rotate(${rotation}deg)`;
+      if (vortexEl) {
+        vortexEl.style.transform = `translate(-50%, -50%) rotate(${(p * 140).toFixed(2)}deg)`;
+      }
     }
 
-    const hudProgress = (1 + activeFloat) / cards.length;
-    updateHud(activeIndex, hudProgress);
+    for (let idx = 0; idx < cardStates.length; idx++) {
+      const state = cardStates[idx];
+      const card = state.card;
+      let pose;
+
+      if (p <= 0.002) {
+        pose = lastOrbitPoses[idx];
+      } else if (p < MORPH_END) {
+        const orbitPose = lastOrbitPoses[idx];
+        const slotPose = computeCarouselPose(idx, 0);
+        pose = {
+          x: lerp(orbitPose.x, slotPose.x, morphT),
+          y: lerp(orbitPose.y, slotPose.y, morphT),
+          scale: lerp(orbitPose.scale, slotPose.scale, morphT),
+          opacity: lerp(orbitPose.opacity, slotPose.opacity, morphT),
+          zIndex: morphT < 0.5 ? orbitPose.zIndex : slotPose.zIndex
+        };
+      } else {
+        pose = computeCarouselPose(idx, activeFloat);
+      }
+
+      const isActiveCard = isCarouselMode && idx === activeIndex;
+      if (state.active !== isActiveCard) {
+        state.active = isActiveCard;
+        card.classList.toggle('is-deck-active', isActiveCard);
+      }
+
+      const nextTab = isActiveCard ? 0 : -1;
+      if (state.detailLink && state.tabIndex !== nextTab) {
+        state.tabIndex = nextTab;
+        state.detailLink.tabIndex = nextTab;
+      }
+
+      const nextOp = pose.opacity <= 0.02 ? '0' : pose.opacity.toFixed(3);
+      const nextPe = pose.opacity <= 0.02 ? 'none' : 'auto';
+      const nextZ = pose.opacity <= 0.02 ? '1' : String(pose.zIndex);
+
+      if (state.opacity !== nextOp) {
+        state.opacity = nextOp;
+        card.style.opacity = nextOp;
+      }
+      if (state.pointerEvents !== nextPe) {
+        state.pointerEvents = nextPe;
+        card.style.pointerEvents = nextPe;
+      }
+      if (state.zIndex !== nextZ) {
+        state.zIndex = nextZ;
+        card.style.zIndex = nextZ;
+      }
+
+      const tx = originX + pose.x;
+      const ty = originY + pose.y;
+      card.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${pose.scale.toFixed(4)})`;
+    }
+
+    updateDeckHud(isCarouselMode ? activeIndex : 0, p, isCarouselMode);
   }
 
-  function syncMobileTrackActive() {
-    if (!track || cards.length === 0) return;
+  function clearInlineShowcaseStyles() {
+    cancelPendingMetaReveal();
+    if (cardsLayerEl) {
+      cardsLayerEl.classList.remove('is-orbit-idle', 'is-meta-visible');
+    }
+    isIdleCardMode = false;
+    isMetaVisible = false;
 
-    const trackRect = track.getBoundingClientRect();
-    const trackCenter = trackRect.left + trackRect.width / 2;
+    if (heroCenterEl) {
+      heroCenterEl.style.transform = '';
+      heroCenterEl.style.opacity = '';
+      heroCenterEl.style.pointerEvents = '';
+    }
+    if (guidesEl) {
+      guidesEl.style.opacity = '';
+    }
+    if (vortexEl) {
+      vortexEl.style.transform = '';
+    }
+    cardStates.forEach((state) => {
+      state.card.style.transform = '';
+      state.card.style.opacity = '';
+      state.card.style.zIndex = '';
+      state.card.style.pointerEvents = '';
+      state.card.classList.remove('is-deck-active');
+      state.opacity = '';
+      state.pointerEvents = '';
+      state.zIndex = '';
+      state.active = false;
+      if (state.detailLink) {
+        state.detailLink.tabIndex = 0;
+        state.tabIndex = 0;
+      }
+    });
+    lastEnvProgress = -1;
+    lastHudKey = '';
+  }
+
+  function syncMobileSnapDeck() {
+    if (!cardsLayerEl || orbitCards.length === 0) return;
+    const layerRect = cardsLayerEl.getBoundingClientRect();
+    const center = layerRect.left + layerRect.width / 2;
+
     let closestIdx = 0;
     let closestDist = Infinity;
-
-    cards.forEach((card, idx) => {
+    orbitCards.forEach((card, idx) => {
       const rect = card.getBoundingClientRect();
-      const cardCenter = rect.left + rect.width / 2;
-      const dist = Math.abs(cardCenter - trackCenter);
+      const dist = Math.abs(rect.left + rect.width / 2 - center);
       if (dist < closestDist) {
         closestDist = dist;
         closestIdx = idx;
       }
     });
 
-    const progress = (closestIdx + 1) / cards.length;
-    updateHud(closestIdx, progress);
+    currentActiveIdx = closestIdx;
+    const activeCard = orbitCards[closestIdx];
+    cardStates.forEach((state, idx) => {
+      const match = idx === closestIdx;
+      state.active = match;
+      state.card.classList.toggle('is-deck-active', match);
+    });
+
+    if (deckCountEl) deckCountEl.textContent = formatCounter(closestIdx, orbitCards.length);
+    if (deckTitleEl) deckTitleEl.textContent = activeCard.dataset.title || '';
+    if (deckCatEl) deckCatEl.textContent = activeCard.dataset.category || '';
+    if (deckProgressEl) {
+      deckProgressEl.style.transform = `scaleX(${((closestIdx + 1) / orbitCards.length).toFixed(4)})`;
+    }
+    if (deckPrevBtn) deckPrevBtn.disabled = closestIdx === 0;
+    if (deckNextBtn) deckNextBtn.disabled = closestIdx === orbitCards.length - 1;
   }
 
-  function updateShowcase() {
+  function tickChoreography(timestamp) {
     rafId = null;
     updateNavbarScroll();
 
-    if (cards.length === 0) return;
-
     if (mobileLayoutQuery.matches || reducedMotionQuery.matches) {
-      clearOrbitalInlineStyles();
+      clearInlineShowcaseStyles();
       if (mobileLayoutQuery.matches) {
-        syncMobileTrackActive();
-      } else {
-        updateHud(currentIndex, (currentIndex + 1) / cards.length);
+        syncMobileSnapDeck();
       }
       return;
     }
 
-    renderDesktopOrbit();
+    currentProgress = computeScrollProgress();
+    const isIdleZone = currentProgress <= 0.002;
+    const targetSpeed = isIdleZone && !isHoverPaused && !document.hidden ? 1 : 0;
+
+    if (lastTimestamp === null) {
+      lastTimestamp = timestamp;
+    }
+    const dt = Math.min(0.05, Math.max(0, (timestamp - lastTimestamp) / 1000));
+    lastTimestamp = timestamp;
+
+    // Smoothly damp velocity toward targetSpeed (0 on hover or scroll start, 1 at scrollY = 0)
+    const dampAlpha = dt > 0 ? 1 - Math.exp(-SPEED_DAMP_RATE * dt) : 0;
+    speedFactor += (targetSpeed - speedFactor) * dampAlpha;
+
+    if (targetSpeed === 0 && speedFactor < 0.001) {
+      speedFactor = 0;
+    } else if (targetSpeed === 1 && speedFactor > 0.999) {
+      speedFactor = 1;
+    }
+
+    if (speedFactor > 0 && dt > 0) {
+      orbitAngle += IDLE_ANGULAR_SPEED * speedFactor * dt;
+      bobTime += speedFactor * dt;
+      updateOrbitPoseCache();
+    }
+
+    renderChoreography(isIdleZone ? 0 : currentProgress);
+
+    const shouldKeepRunning = !document.hidden && (targetSpeed > 0 || speedFactor > 0);
+    if (shouldKeepRunning) {
+      rafId = window.requestAnimationFrame(tickChoreography);
+    } else {
+      lastTimestamp = null;
+    }
   }
 
-  function scheduleShowcaseUpdate() {
+  function scheduleTick() {
     if (rafId !== null) return;
-    rafId = window.requestAnimationFrame(updateShowcase);
+    rafId = window.requestAnimationFrame(tickChoreography);
   }
 
-  function scrollToCard(targetIndex) {
-    if (cards.length === 0) return;
-    const clamped = Math.max(0, Math.min(cards.length - 1, targetIndex));
+  function scrollToDeckIndex(targetIndex) {
+    if (orbitCards.length === 0) return;
+    const clamped = clamp(targetIndex, 0, orbitCards.length - 1);
     const behavior = reducedMotionQuery.matches ? 'auto' : 'smooth';
 
     if (reducedMotionQuery.matches && !mobileLayoutQuery.matches) {
-      updateHud(clamped, (clamped + 1) / cards.length);
-      cards[clamped].scrollIntoView({ behavior: 'auto', block: 'nearest' });
+      orbitCards[clamped].scrollIntoView({ behavior: 'auto', block: 'nearest' });
+      orbitCards[clamped].focus();
       return;
     }
 
-    if (mobileLayoutQuery.matches && track) {
-      const targetCard = cards[clamped];
-      const targetLeft = targetCard.offsetLeft - (track.clientWidth - targetCard.clientWidth) / 2;
-      track.scrollTo({ left: Math.max(0, targetLeft), behavior });
-      updateHud(clamped, (clamped + 1) / cards.length);
+    if (mobileLayoutQuery.matches && cardsLayerEl) {
+      const card = orbitCards[clamped];
+      const left = card.offsetLeft - (cardsLayerEl.clientWidth - card.clientWidth) / 2;
+      cardsLayerEl.scrollTo({ left: Math.max(0, left), behavior });
       return;
     }
 
-    if (!runway || !sticky) return;
-    const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
-    const scrollable = Math.max(1, runway.offsetHeight - sticky.offsetHeight);
-    const targetProgress = cards.length > 1 ? clamped / (cards.length - 1) : 0;
-    const targetY = Math.max(0, runwayTop - navHeight + targetProgress * scrollable);
+    if (!runwayEl || !stageEl) return;
+    const maxIdx = Math.max(1, orbitCards.length - 1);
+    const pTarget = MORPH_END + (1 - MORPH_END) * (clamped / maxIdx);
+    const targetY = Math.max(0, metrics.runwayDocTop - metrics.navH + pTarget * metrics.scrollable);
 
     window.scrollTo({ top: targetY, behavior });
   }
 
-  if (prevBtn) {
-    prevBtn.addEventListener('click', () => scrollToCard(currentIndex - 1));
+  function scrollToOrbitHome() {
+    const behavior = reducedMotionQuery.matches ? 'auto' : 'smooth';
+    window.scrollTo({ top: 0, behavior });
   }
 
-  if (nextBtn) {
-    nextBtn.addEventListener('click', () => scrollToCard(currentIndex + 1));
-  }
+  // Navigation & CTA anchors using cached navbar height
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', (event) => {
+      const selector = anchor.getAttribute('href');
+      if (!selector || selector === '#') return;
 
-  cards.forEach((card, idx) => {
-    card.addEventListener('click', () => {
-      if (idx !== currentIndex) {
-        scrollToCard(idx);
-      }
-    });
-
-    card.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
+      if (anchor.id === 'hero-cta-work') {
         event.preventDefault();
-        scrollToCard(idx);
-      } else if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        const nextIdx = Math.min(cards.length - 1, idx + 1);
-        scrollToCard(nextIdx);
-        cards[nextIdx].focus();
-      } else if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        const prevIdx = Math.max(0, idx - 1);
-        scrollToCard(prevIdx);
-        cards[prevIdx].focus();
-      }
-    });
-  });
-
-  if (track) {
-    track.addEventListener('scroll', () => {
-      if (mobileLayoutQuery.matches) {
-        scheduleShowcaseUpdate();
-      }
-    }, { passive: true });
-  }
-
-  window.addEventListener('scroll', scheduleShowcaseUpdate, { passive: true });
-  window.addEventListener('resize', scheduleShowcaseUpdate, { passive: true });
-  window.addEventListener('load', scheduleShowcaseUpdate, { once: true });
-  mobileLayoutQuery.addEventListener('change', scheduleShowcaseUpdate);
-  reducedMotionQuery.addEventListener('change', scheduleShowcaseUpdate);
-
-  if ('ResizeObserver' in window && runway) {
-    const runwayObserver = new ResizeObserver(scheduleShowcaseUpdate);
-    runwayObserver.observe(runway);
-  }
-
-  // Initial render
-  updateShowcase();
-
-  /* ------------------------------------------------------------------------
-     5. Interactive Project Brief Form (#discuss)
-     ------------------------------------------------------------------------ */
-  const briefForm = document.getElementById('brief-form');
-  const serviceChips = Array.from(document.querySelectorAll('.service-chip'));
-  const nameInput = document.getElementById('brief-name');
-  const contactInput = document.getElementById('brief-contact');
-  const timelineSelect = document.getElementById('brief-timeline');
-  const summaryInput = document.getElementById('brief-summary');
-  const statusBanner = document.getElementById('brief-status-banner');
-  const submitBtn = document.getElementById('brief-submit');
-  const confirmationEl = document.getElementById('brief-confirmation');
-
-  const errorServices = document.getElementById('error-services');
-  const errorName = document.getElementById('error-name');
-  const errorContact = document.getElementById('error-contact');
-  const errorTimeline = document.getElementById('error-timeline');
-  const errorSummary = document.getElementById('error-summary');
-
-  const confirmRef = document.getElementById('confirm-ref');
-  const confirmClientHeading = document.getElementById('confirm-client-heading');
-  const confirmServices = document.getElementById('confirm-services');
-  const confirmName = document.getElementById('confirm-name');
-  const confirmContact = document.getElementById('confirm-contact');
-  const confirmTimeline = document.getElementById('confirm-timeline');
-  const confirmBrief = document.getElementById('confirm-brief');
-  const confirmMailto = document.getElementById('confirm-mailto');
-  const confirmCopyBtn = document.getElementById('confirm-copy');
-  const confirmEditBtn = document.getElementById('confirm-edit');
-  const copyFeedback = document.getElementById('copy-feedback');
-
-  let lastFormattedBrief = '';
-
-  function getSelectedServices() {
-    return serviceChips
-      .filter((chip) => chip.getAttribute('aria-pressed') === 'true')
-      .map((chip) => chip.dataset.service || chip.textContent.trim());
-  }
-
-  function isValidContact(value) {
-    const trimmed = value.trim();
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    if (emailPattern.test(trimmed)) return true;
-
-    if (!/^[+\d\s()-]{8,22}$/.test(trimmed)) return false;
-    const digitsOnly = trimmed.replace(/\D/g, '');
-    return digitsOnly.length >= 8 && digitsOnly.length <= 15;
-  }
-
-  function setFieldError(inputEl, errorEl, message) {
-    if (errorEl) {
-      errorEl.textContent = message;
-    }
-    if (inputEl) {
-      if (message) {
-        inputEl.setAttribute('aria-invalid', 'true');
-      } else {
-        inputEl.removeAttribute('aria-invalid');
-      }
-    }
-  }
-
-  function setBanner(type, message) {
-    if (!statusBanner) return;
-    if (!message) {
-      statusBanner.hidden = true;
-      statusBanner.textContent = '';
-      statusBanner.classList.remove('is-error', 'is-submitting');
-      return;
-    }
-    statusBanner.hidden = false;
-    statusBanner.textContent = message;
-    statusBanner.classList.remove('is-error', 'is-submitting');
-    statusBanner.classList.add(type === 'error' ? 'is-error' : 'is-submitting');
-  }
-
-  function validateBriefFields() {
-    const selected = getSelectedServices();
-    const nameVal = nameInput ? nameInput.value.trim() : '';
-    const contactVal = contactInput ? contactInput.value.trim() : '';
-    const timelineVal = timelineSelect ? timelineSelect.value.trim() : '';
-    const summaryVal = summaryInput ? summaryInput.value.trim() : '';
-
-    let firstInvalidTarget = null;
-    let errorCount = 0;
-
-    if (selected.length === 0) {
-      setFieldError(null, errorServices, 'Pilih minimal satu kategori layanan.');
-      firstInvalidTarget = firstInvalidTarget || serviceChips[0];
-      errorCount += 1;
-    } else {
-      setFieldError(null, errorServices, '');
-    }
-
-    if (nameVal.length < 2) {
-      setFieldError(nameInput, errorName, 'Masukkan nama lengkap atau nama brand (min. 2 karakter).');
-      firstInvalidTarget = firstInvalidTarget || nameInput;
-      errorCount += 1;
-    } else {
-      setFieldError(nameInput, errorName, '');
-    }
-
-    if (!isValidContact(contactVal)) {
-      setFieldError(contactInput, errorContact, 'Masukkan alamat email atau nomor WhatsApp yang valid.');
-      firstInvalidTarget = firstInvalidTarget || contactInput;
-      errorCount += 1;
-    } else {
-      setFieldError(contactInput, errorContact, '');
-    }
-
-    if (!timelineVal) {
-      setFieldError(timelineSelect, errorTimeline, 'Pilih estimasi waktu atau lingkup proyek.');
-      firstInvalidTarget = firstInvalidTarget || timelineSelect;
-      errorCount += 1;
-    } else {
-      setFieldError(timelineSelect, errorTimeline, '');
-    }
-
-    if (summaryVal.length < 10) {
-      setFieldError(summaryInput, errorSummary, 'Tuliskan ringkasan kebutuhan proyek (min. 10 karakter).');
-      firstInvalidTarget = firstInvalidTarget || summaryInput;
-      errorCount += 1;
-    } else {
-      setFieldError(summaryInput, errorSummary, '');
-    }
-
-    return {
-      valid: errorCount === 0,
-      errorCount,
-      firstInvalidTarget,
-      data: {
-        services: selected,
-        name: nameVal,
-        contact: contactVal,
-        timeline: timelineVal,
-        summary: summaryVal
-      }
-    };
-  }
-
-  function showBriefConfirmation(data) {
-    const refId = `CGN-${Math.floor(1000 + Math.random() * 9000)}`;
-    const servicesJoined = data.services.join(', ');
-
-    lastFormattedBrief = [
-      `COGNITA DESIGN STUDIO — PROJECT BRIEF [${refId}]`,
-      `Layanan: ${servicesJoined}`,
-      `Klien: ${data.name}`,
-      `Kontak: ${data.contact}`,
-      `Estimasi & Lingkup: ${data.timeline}`,
-      '',
-      'Ringkasan Kebutuhan:',
-      data.summary
-    ].join('\n');
-
-    if (confirmRef) confirmRef.textContent = `REF // ${refId}`;
-    if (confirmClientHeading) confirmClientHeading.textContent = data.name;
-    if (confirmServices) confirmServices.textContent = servicesJoined;
-    if (confirmName) confirmName.textContent = data.name;
-    if (confirmContact) confirmContact.textContent = data.contact;
-    if (confirmTimeline) confirmTimeline.textContent = data.timeline;
-    if (confirmBrief) confirmBrief.textContent = data.summary;
-
-    if (confirmMailto) {
-      const subject = encodeURIComponent(`Brief Proyek [${refId}] — ${data.name}`);
-      const body = encodeURIComponent(lastFormattedBrief);
-      confirmMailto.setAttribute('href', `mailto:hello@cognitastudio.com?subject=${subject}&body=${body}`);
-    }
-
-    if (copyFeedback) copyFeedback.textContent = '';
-    if (briefForm) briefForm.hidden = true;
-    if (confirmationEl) {
-      confirmationEl.hidden = false;
-      confirmationEl.setAttribute('tabindex', '-1');
-      confirmationEl.focus({ preventScroll: true });
-    }
-  }
-
-  if (briefForm) {
-    serviceChips.forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const isPressed = chip.getAttribute('aria-pressed') === 'true';
-        chip.setAttribute('aria-pressed', String(!isPressed));
-        if (getSelectedServices().length > 0) {
-          setFieldError(null, errorServices, '');
-          if (statusBanner && statusBanner.classList.contains('is-error')) {
-            const check = validateBriefFields();
-            if (check.valid) setBanner('', '');
-          }
-        }
-      });
-    });
-
-    const liveFields = [
-      { el: nameInput, err: errorName, valid: (v) => v.trim().length >= 2 },
-      { el: contactInput, err: errorContact, valid: (v) => isValidContact(v) },
-      { el: timelineSelect, err: errorTimeline, valid: (v) => v.trim().length > 0 },
-      { el: summaryInput, err: errorSummary, valid: (v) => v.trim().length >= 10 }
-    ];
-
-    liveFields.forEach(({ el, err, valid }) => {
-      if (!el) return;
-      const evt = el.tagName === 'SELECT' ? 'change' : 'input';
-      el.addEventListener(evt, () => {
-        if (el.getAttribute('aria-invalid') === 'true' && valid(el.value)) {
-          setFieldError(el, err, '');
-          if (statusBanner && statusBanner.classList.contains('is-error')) {
-            const check = validateBriefFields();
-            if (check.valid) setBanner('', '');
-          }
-        }
-      });
-    });
-
-    briefForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const result = validateBriefFields();
-
-      if (!result.valid) {
-        setBanner('error', `${result.errorCount} bagian perlu dilengkapi sebelum menyusun brief proyek.`);
-        if (result.firstInvalidTarget) {
-          result.firstInvalidTarget.focus();
+        if (mobileLayoutQuery.matches && cardsLayerEl) {
+          const top = Math.max(0, cardsLayerEl.getBoundingClientRect().top + window.scrollY - metrics.navH - 12);
+          window.scrollTo({ top, behavior: reducedMotionQuery.matches ? 'auto' : 'smooth' });
+        } else {
+          scrollToDeckIndex(0);
         }
         return;
       }
 
-      setBanner('submitting', 'Menyusun ringkasan brief proyek...');
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.setAttribute('aria-busy', 'true');
-      }
+      const targetEl = document.querySelector(selector);
+      if (!targetEl) return;
 
-      const delay = reducedMotionQuery.matches ? 0 : 280;
-      window.setTimeout(() => {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.removeAttribute('aria-busy');
-        }
-        setBanner('', '');
-        showBriefConfirmation(result.data);
-      }, delay);
+      event.preventDefault();
+      const behavior = reducedMotionQuery.matches ? 'auto' : 'smooth';
+      const targetTop =
+        selector === '#top' || selector === '#work'
+          ? 0
+          : Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - metrics.navH);
+
+      window.scrollTo({ top: targetTop, behavior });
+
+      if (history.replaceState) {
+        history.replaceState(null, '', selector);
+      }
+    });
+  });
+
+  if (deckPrevBtn) {
+    deckPrevBtn.addEventListener('click', () => {
+      if (mobileLayoutQuery.matches || reducedMotionQuery.matches) {
+        scrollToDeckIndex(currentActiveIdx - 1);
+        return;
+      }
+      if (currentProgress >= MORPH_END - 0.02 && currentActiveIdx === 0) {
+        scrollToOrbitHome();
+      } else {
+        scrollToDeckIndex(currentActiveIdx - 1);
+      }
     });
   }
 
-  if (confirmCopyBtn) {
-    confirmCopyBtn.addEventListener('click', async () => {
-      if (!lastFormattedBrief) return;
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(lastFormattedBrief);
+  if (deckNextBtn) {
+    deckNextBtn.addEventListener('click', () => {
+      if (!mobileLayoutQuery.matches && !reducedMotionQuery.matches && currentProgress < MORPH_END - 0.02) {
+        scrollToDeckIndex(0);
+      } else {
+        scrollToDeckIndex(currentActiveIdx + 1);
+      }
+    });
+  }
+
+  orbitCards.forEach((card, idx) => {
+    card.addEventListener('mouseenter', () => {
+      isHoverPaused = true;
+      scheduleTick();
+    });
+    card.addEventListener('mouseleave', () => {
+      isHoverPaused = false;
+      scheduleTick();
+    });
+    card.addEventListener('focus', () => {
+      isHoverPaused = true;
+      scheduleTick();
+    });
+    card.addEventListener('blur', () => {
+      isHoverPaused = false;
+      scheduleTick();
+    });
+
+    card.addEventListener('click', (event) => {
+      if (event.target.closest('.orbit-card-detail')) return;
+      if (mobileLayoutQuery.matches || reducedMotionQuery.matches) return;
+
+      if (currentProgress < MORPH_END - 0.02 || idx !== currentActiveIdx) {
+        scrollToDeckIndex(idx);
+      }
+    });
+
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        const nextIdx = clamp(idx + 1, 0, orbitCards.length - 1);
+        scrollToDeckIndex(nextIdx);
+        orbitCards[nextIdx].focus({ preventScroll: true });
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        const prevIdx = clamp(idx - 1, 0, orbitCards.length - 1);
+        scrollToDeckIndex(prevIdx);
+        orbitCards[prevIdx].focus({ preventScroll: true });
+      } else if (event.key === 'Enter') {
+        if (card.classList.contains('is-deck-active') || mobileLayoutQuery.matches || reducedMotionQuery.matches) {
+          const detailLink = cardStates[idx] ? cardStates[idx].detailLink : null;
+          if (detailLink) detailLink.click();
         } else {
-          const tempArea = document.createElement('textarea');
-          tempArea.value = lastFormattedBrief;
-          tempArea.setAttribute('readonly', '');
-          tempArea.style.position = 'fixed';
-          tempArea.style.opacity = '0';
-          document.body.appendChild(tempArea);
-          tempArea.select();
-          document.execCommand('copy');
-          document.body.removeChild(tempArea);
-        }
-        if (copyFeedback) {
-          copyFeedback.textContent = 'Ringkasan brief berhasil disalin — siap ditempel ke WhatsApp atau Email.';
-        }
-      } catch (_err) {
-        if (copyFeedback) {
-          copyFeedback.textContent = 'Tidak dapat mengakses clipboard otomatis; silakan gunakan tombol Kirim via Aplikasi Email.';
+          event.preventDefault();
+          scrollToDeckIndex(idx);
         }
       }
     });
+  });
+
+  // Global Left/Right arrow navigation while runway is in view (uses cached runway bounds)
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+    if (document.activeElement && document.activeElement.closest('.orbit-card')) return;
+    if (!runwayEl) return;
+
+    const runwayTop = metrics.runwayDocTop - window.scrollY;
+    const runwayBottom = metrics.runwayBottom - window.scrollY;
+    if (runwayBottom <= metrics.navH || runwayTop >= window.innerHeight) return;
+
+    event.preventDefault();
+    if (event.key === 'ArrowRight') {
+      if (!mobileLayoutQuery.matches && !reducedMotionQuery.matches && currentProgress < MORPH_END - 0.02) {
+        scrollToDeckIndex(0);
+      } else {
+        scrollToDeckIndex(currentActiveIdx + 1);
+      }
+    } else if (currentProgress >= MORPH_END - 0.02 && currentActiveIdx === 0 && !mobileLayoutQuery.matches) {
+      scrollToOrbitHome();
+    } else {
+      scrollToDeckIndex(currentActiveIdx - 1);
+    }
+  });
+
+  if (cardsLayerEl) {
+    cardsLayerEl.addEventListener('scroll', () => {
+      if (mobileLayoutQuery.matches) {
+        scheduleTick();
+      }
+    }, { passive: true });
   }
 
-  if (confirmEditBtn) {
-    confirmEditBtn.addEventListener('click', () => {
-      if (confirmationEl) confirmationEl.hidden = true;
-      if (briefForm) briefForm.hidden = false;
-      if (nameInput) nameInput.focus();
-    });
+  function handleResizeOrModeChange() {
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    lastTimestamp = null;
+    measureMetrics();
+    scheduleTick();
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+      lastTimestamp = null;
+    } else if (!document.hidden) {
+      lastTimestamp = null;
+      scheduleTick();
+    }
+  });
+
+  window.addEventListener('scroll', scheduleTick, { passive: true });
+  window.addEventListener('resize', handleResizeOrModeChange, { passive: true });
+  window.addEventListener('load', handleResizeOrModeChange, { once: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(handleResizeOrModeChange);
+  }
+  mobileLayoutQuery.addEventListener('change', handleResizeOrModeChange);
+  reducedMotionQuery.addEventListener('change', handleResizeOrModeChange);
+
+  // Initial synchronous layout & paint to prevent frame-0 card flicker
+  measureMetrics();
+  updateNavbarScroll();
+  if (!mobileLayoutQuery.matches && !reducedMotionQuery.matches) {
+    currentProgress = computeScrollProgress();
+    renderChoreography(currentProgress <= 0.002 ? 0 : currentProgress);
+  } else {
+    clearInlineShowcaseStyles();
+  }
+  scheduleTick();
 });
